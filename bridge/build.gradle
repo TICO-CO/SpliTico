@@ -1,0 +1,44 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'java'
+
+version = '0.1.0'
+group = 'dev.mcsplit.bridge'
+archivesBaseName = 'legacysplitbridge'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
+    compileOnly files('libs/Legacy4J-0.1.0+mc1.12.2-srg.jar')
+    compileOnly files('libs/splitscreen-co-op-4.0.2-mc1.12.2.jar')
+    compileOnly files('libs/!mixinbooter-12.5.jar')
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'legacysplitbridge',
+            'Specification-Vendor': 'mcsplit',
+            'Specification-Version': '1',
+            'Implementation-Title': 'Legacy Splitscreen Bridge',
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'mcsplit',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'MixinConfigs': 'mixins.legacysplitbridge.json'
+        ])
+    }
+}

@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Implementation-Title: Legacy Splitscreen Bridge
+MixinConfigs: mixins.legacysplitbridge.json
+Implementation-Version: 0.1.0
+Specification-Vendor: mcsplit
+Specification-Title: legacysplitbridge
+TweakClass: org.spongepowered.asm.launch.MixinTweaker
+Specification-Version: 1
+Implementation-Vendor: mcsplit
+

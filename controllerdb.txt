@@ -1,0 +1,4 @@
+# SDL3 controller mappings loaded into SDL_GAMECONTROLLERCONFIG by mcsplit.py.
+# One mapping per line: GUID,name,button/axis bindings,platform:Linux,
+# 03000000790000000600000010010000 = DragonRise Inc. Generic USB Joystick (0079:0006)
+03000000790000000600000010010000,DragonRise Inc. Generic USB Joystick,b:b1,a:b2,dpdown:h0.4,guide:b10,-leftx:-a0,+leftx:+a0,-lefty:-a1,+lefty:+a1,-rightx:-a3,+rightx:+a3,-righty:-a4,+righty:+a4,lefttrigger:b6,leftstick:b10,dpleft:h0.8,leftshoulder:b4,rightshoulder:b5,righttrigger:b7,rightstick:b11,dpright:h0.2,back:b8,start:b9,dpup:h0.1,y:b0,x:b3,platform:Linux,

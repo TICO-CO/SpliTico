@@ -1,0 +1,14 @@
+{
+  "package": "dev.mcsplit.bridge.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.8",
+  "client": [
+    "ControllerManagerMixin",
+    "GamepadCursorMixin",
+    "GamepadInputMixin",
+    "KeyBindingBridgeAccessor",
+    "KeyBindingMixin",
+    "PlayerContextMixin",
+    "SplitscreenMixin"
+  ]
+}

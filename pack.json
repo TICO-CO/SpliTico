@@ -1,0 +1,36 @@
+{
+  "minecraft": "1.12.2",
+  "forge": "14.23.5.2864",
+  "loader": "forge",
+  "java": "8",
+  "mods": [
+    {
+      "name": "Legacy4J",
+      "version": "0.1.0",
+      "file": "Legacy4J-0.1.0+mc1.12.2-srg.jar",
+      "url": "https://cdn.modrinth.com/data/gHvKJofA/versions/sZ2BVvNI/Legacy4J-0.1.0%2Bmc1.12.2-srg.jar",
+      "sha512": "1d7d35469231fcf03633b97ea3eaf138ead2d584d0a72dc6fa81d93f721494aa07e5f93ab4d32fe73d4e19651aedfa99b94942b52850a6e78536f14b2fbdc198"
+    },
+    {
+      "name": "MixinBooter",
+      "version": "12.5",
+      "file": "!mixinbooter-12.5.jar",
+      "url": "https://cdn.modrinth.com/data/G1ckZuWK/versions/IKuCQwrm/%21mixinbooter-12.5.jar",
+      "sha512": "0f94c6f3b35cd8f4a8bea02ba7682be42b8cd5007b43ced1048c9fc738bc9519bc7ea6b30cdc700530c431f709c541f8fb7bf9ce631535485dd12ba7e1a72792"
+    },
+    {
+      "name": "MixinBootstrap",
+      "version": "1.1.0",
+      "file": "_MixinBootstrap-1.1.0.jar",
+      "url": "https://cdn.modrinth.com/data/6a16628x/versions/hOGSWOX8/_MixinBootstrap-1.1.0.jar",
+      "sha512": "973aeff50dd8e1976895d36917e3f06334dc70800dfbd12639e522fb2b71e130db3865fd67d494e2d13e2ca67efe76ecfc3ee60d138e880dc884ac9f82c35eb8"
+    },
+    {
+      "name": "Splitscreen Co-op",
+      "version": "4.0.2",
+      "file": "splitscreen-co-op-4.0.2-mc1.12.2.jar",
+      "url": "https://www.curseforge.com/api/v1/mods/1836855/files/10728984/download",
+      "sha512": "e18a545b618032013373473abf86639441c5da5c96ba6155a054b6131579af6141b9c22f3aa5d79a5159d9621dec82a14aff3c8c7a580078c35daf0a8eb9c6e1"
+    }
+  ]
+}
