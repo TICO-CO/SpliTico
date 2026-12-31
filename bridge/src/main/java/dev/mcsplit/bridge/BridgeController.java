@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.MovementInput;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.control.BindingState;
 import wily.legacy.client.control.ControllerBinding;
 import wily.legacy.client.control.ControllerManager;
@@ -55,6 +56,26 @@ public final class BridgeController {
         // Splitscreen Co-op's own join/character/controller-settings screens keep
         // using Splitscreen's pad handling so players can still join.
         return screen == null || !screen.getClass().getName().startsWith("dev.splitscreen.");
+    }
+
+    /** True while any player is rendered in a split-screen viewport. */
+    public static boolean isSplitViewportActive() {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc != null && mc.player != null && Splitscreen.isActive();
+    }
+
+    /**
+     * Legacy4J's auto GUI scale is based on viewport height alone. Cap it so
+     * the fixed-width Legacy4J screens (348px crafting/inventory, 450px
+     * advancements, 328px SD leaderboards) still fit inside a split viewport.
+     */
+    public static int splitSafeAutoGuiScale(int displayWidth, int displayHeight) {
+        int standardHeight = Math.round(displayHeight / 180.0F) * 180;
+        boolean sd = LegacyOptions.getUIMode().isSD();
+        int heightScale = Math.max(1, Math.round(standardHeight / (sd ? 240.0F : 360.0F)));
+        int minLogicalWidth = sd ? 340 : 480;
+        int widthScale = Math.max(1, displayWidth / minLogicalWidth);
+        return Math.min(heightScale, widthScale);
     }
 
     public static void saveState(int index, Minecraft mc) {
@@ -243,8 +264,10 @@ public final class BridgeController {
             b.put("justPressed", false);
             b.put("pressed", false);
             b.put("released", false);
-            b.put("timePressed", 0);
-            b.put("previousTimePressed", 0);
+            // BindingState starts with timePressed = previousTimePressed = -1.
+            // Zero here makes crossedTime(0) fail, swallowing a player's first tap.
+            b.put("timePressed", -1);
+            b.put("previousTimePressed", -1);
             b.put("blockAmount", 0);
             if (b.containsKey("x")) {
                 b.put("x", 0.0F);
@@ -335,6 +358,7 @@ public final class BridgeController {
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
             try {
                 Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
                 FIELD_CACHE.put(key, f);
                 return f;
             } catch (NoSuchFieldException ignored) {

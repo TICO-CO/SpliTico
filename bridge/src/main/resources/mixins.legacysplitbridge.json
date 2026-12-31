@@ -7,8 +7,9 @@
     "GamepadCursorMixin",
     "GamepadInputMixin",
     "KeyBindingBridgeAccessor",
-    "KeyBindingMixin",
+    "LegacyRenderUtilMixin",
     "PlayerContextMixin",
-    "SplitscreenMixin"
+    "SplitscreenMixin",
+    "WheelKeysMixin"
   ]
 }

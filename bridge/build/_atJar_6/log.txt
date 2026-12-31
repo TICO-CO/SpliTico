@@ -1,5 +1,0 @@
-Args: "--inJar", "/tmp/opencode/gradle-home/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.12.2-14.23.5.2864/forge-1.12.2-14.23.5.2864-injected.jar", "--outJar", "/tmp/opencode/gradle-home/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.12.2-14.23.5.2864_mapped_snapshot_20171003-1.12/forge-1.12.2-14.23.5.2864_mapped_snapshot_20171003-1.12.jar", "--logFile", "accesstransform.log", "--atFile", "/home/joao/projects/minecraft/bridge/build/_atJar_6/parent_at.cfg"
-Classpath: /tmp/opencode/gradle-home/caches/forge_gradle/maven_downloader/net/minecraftforge/accesstransformers/1.0.5/accesstransformers-1.0.5-fatjar.jar
-WorkDir: /home/joao/projects/minecraft/bridge/build/_atJar_6
-Main: net.minecraftforge.accesstransformer.TransformerProcessor
-====================================

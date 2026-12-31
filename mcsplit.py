@@ -38,6 +38,7 @@ MANAGED_JARS = (
     "_MixinBootstrap-*.jar",
     "splitscreen-co-op-*.jar",
     "controller-coop-*.jar",
+    "legacysplitbridge-*.jar",
 )
 
 # Overrides merged into config/legacy4j.properties. Legacy4J's own controller
@@ -94,17 +95,24 @@ def bootstrap(verbose: bool = True) -> None:
             continue
         if verbose:
             print(f"fetch   {mod['name']} {mod['version']} -> {dest.name}")
-        request = Request(mod["url"], headers={"User-Agent": "Mozilla/5.0"})
-        tmp = dest.with_name(dest.name + ".part")
-        try:
-            with urlopen(request, timeout=120) as response, tmp.open("wb") as handle:
-                shutil.copyfileobj(response, handle)
-            actual = sha512(tmp)
-            if actual != mod["sha512"]:
-                raise RuntimeError(f"sha512 mismatch for {mod['name']}: {actual}")
-            tmp.replace(dest)
-        finally:
-            tmp.unlink(missing_ok=True)
+        if mod.get("local"):
+            source = ROOT / mod["local"]
+            if not source.is_file():
+                raise RuntimeError(f"local jar missing: {source}")
+            shutil.copy2(source, dest)
+        else:
+            request = Request(mod["url"], headers={"User-Agent": "Mozilla/5.0"})
+            tmp = dest.with_name(dest.name + ".part")
+            try:
+                with urlopen(request, timeout=120) as response, tmp.open("wb") as handle:
+                    shutil.copyfileobj(response, handle)
+                tmp.replace(dest)
+            finally:
+                tmp.unlink(missing_ok=True)
+        actual = sha512(dest)
+        if actual != mod["sha512"]:
+            dest.unlink(missing_ok=True)
+            raise RuntimeError(f"sha512 mismatch for {mod['name']}: {actual}")
         if verbose:
             print(f"ok      {mod['name']} {mod['version']}")
 
@@ -362,9 +370,7 @@ def find_controllers() -> list[dict]:
             handlers = handlers[len("Handlers="):]
         if not name:
             continue
-        looks_like_pad = bool(re.search(r"js\d+", handlers)) or bool(
-            re.search(r"joystick|gamepad|controller|xbox|dualshock|dualsense|switch pro|8bitdo", name, re.I)
-        )
+        looks_like_pad = bool(re.search(r"\bjs\d+\b", handlers))
         if not looks_like_pad:
             continue
         info = fields.get("I", "")
@@ -650,7 +656,7 @@ def doctor(target: str | None, name: str) -> None:
     controllers = find_controllers()
     if controllers:
         for controller in controllers:
-            status = "mapped" if controller["mapped"] else "NO SDL MAPPING (run ./mcsplit.py map-controller)"
+            status = "in controllerdb" if controller["mapped"] else "not in controllerdb (SDL built-in mapping may still apply)"
             print(f"found   {controller['name']} [{controller['handlers']}] guid={controller['guid'] or '?'} ({status})")
     else:
         print("none    no controller detected")

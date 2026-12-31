@@ -27,7 +27,7 @@ public abstract class SplitscreenMixin {
         }
     }
 
-    @Inject(method = "handleGamepadActions", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleGamepadActions(Lnet/minecraft/client/Minecraft;)V", at = @At("HEAD"), cancellable = true)
     private static void bridge$handleGamepadActions(Minecraft mc, CallbackInfo ci) {
         if (BridgeController.isBridgeActive()) {
             ci.cancel();

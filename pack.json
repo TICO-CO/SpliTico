@@ -31,6 +31,13 @@
       "file": "splitscreen-co-op-4.0.2-mc1.12.2.jar",
       "url": "https://www.curseforge.com/api/v1/mods/1836855/files/10728984/download",
       "sha512": "e18a545b618032013373473abf86639441c5da5c96ba6155a054b6131579af6141b9c22f3aa5d79a5159d9621dec82a14aff3c8c7a580078c35daf0a8eb9c6e1"
+    },
+    {
+      "name": "Legacy Splitscreen Bridge",
+      "version": "0.1.0",
+      "file": "legacysplitbridge-0.1.0.jar",
+      "local": "bridge/dist/legacysplitbridge-0.1.0.jar",
+      "sha512": "fbb775e918447c04406c24e654f1cc5919603462ab812c2dbebcc5d47bf6bf5f918c7fce060cc7277d59b647efa70ba06f16174067593955b7010aa6bec858ac"
     }
   ]
 }
