@@ -1,6 +1,7 @@
 package dev.mcsplit.bridge.mixin;
 
 import dev.mcsplit.bridge.BridgeController;
+import net.minecraft.client.gui.GuiScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,5 +15,10 @@ public abstract class ControllerManagerMixin {
         if (BridgeController.updateManager()) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "simulateScreenKey", at = @At("HEAD"))
+    private static void bridge$logScreenKey(GuiScreen screen, int key, CallbackInfo ci) {
+        BridgeController.logScreenKey(screen, key);
     }
 }

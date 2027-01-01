@@ -2,6 +2,7 @@ package dev.mcsplit.bridge.mixin;
 
 import dev.mcsplit.bridge.BridgeController;
 import dev.splitscreen.PlayerContext;
+import dev.splitscreen.Splitscreen;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,5 +19,10 @@ public abstract class PlayerContextMixin {
     @Inject(method = "load", at = @At("TAIL"))
     private void bridge$load(Minecraft mc, CallbackInfo ci) {
         BridgeController.loadState(((PlayerContext) (Object) this).index, mc);
+        if (Splitscreen.isActive() && mc.player != null && mc.currentScreen == null) {
+            // Secondary players never get vanilla's setIngameFocus after joining,
+            // which vanilla's held-attack block breaking requires.
+            mc.inGameHasFocus = true;
+        }
     }
 }

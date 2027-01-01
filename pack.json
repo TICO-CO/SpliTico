@@ -8,8 +8,8 @@
       "name": "Legacy4J",
       "version": "0.1.0",
       "file": "Legacy4J-0.1.0+mc1.12.2-srg.jar",
-      "url": "https://cdn.modrinth.com/data/gHvKJofA/versions/sZ2BVvNI/Legacy4J-0.1.0%2Bmc1.12.2-srg.jar",
-      "sha512": "1d7d35469231fcf03633b97ea3eaf138ead2d584d0a72dc6fa81d93f721494aa07e5f93ab4d32fe73d4e19651aedfa99b94942b52850a6e78536f14b2fbdc198"
+      "local": "patches/Legacy4J-0.1.0+mc1.12.2-srg.jar",
+      "sha512": "57b7121186068e626c51d74645ce0d236c0a213eec3c4e0b08749912230890474d6b985f0b7ee566c63d5aa732c52dba41aa0c78ee04ab7c405216231dc4624e"
     },
     {
       "name": "MixinBooter",
@@ -37,7 +37,7 @@
       "version": "0.1.0",
       "file": "legacysplitbridge-0.1.0.jar",
       "local": "bridge/dist/legacysplitbridge-0.1.0.jar",
-      "sha512": "fbb775e918447c04406c24e654f1cc5919603462ab812c2dbebcc5d47bf6bf5f918c7fce060cc7277d59b647efa70ba06f16174067593955b7010aa6bec858ac"
+      "sha512": "306d01409e66a836a45989fc7a87d60134b37352c3576ff81d16d3cf1ce0a87f007458e81b69cc8e48659833323cbbe9e8333333d1d3e5ffb391612ebc5de371"
     }
   ]
 }

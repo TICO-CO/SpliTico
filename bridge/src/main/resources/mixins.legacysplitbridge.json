@@ -9,6 +9,7 @@
     "KeyBindingBridgeAccessor",
     "LegacyRenderUtilMixin",
     "PlayerContextMixin",
+    "ScreenNavigationMixin",
     "SplitscreenMixin",
     "WheelKeysMixin"
   ]

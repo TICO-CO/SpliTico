@@ -3,7 +3,6 @@ package dev.mcsplit.bridge;
 import com.studiohartman.jamepad.ControllerState;
 import dev.mcsplit.bridge.mixin.KeyBindingBridgeAccessor;
 import dev.splitscreen.Gamepad;
-import dev.splitscreen.PlayerContext;
 import dev.splitscreen.Splitscreen;
 import dev.splitscreen.input.RawPad;
 import net.minecraft.client.Minecraft;
@@ -12,7 +11,6 @@ import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.MovementInput;
 import wily.legacy.client.LegacyOptions;
-import wily.legacy.client.control.BindingState;
 import wily.legacy.client.control.ControllerBinding;
 import wily.legacy.client.control.ControllerManager;
 
@@ -39,9 +37,13 @@ public final class BridgeController {
     private static final Map<String, Field> FIELD_CACHE = new HashMap<>();
     private static final Map<String, Field> CS_FIELDS = new HashMap<>();
 
+    private static final boolean DEBUG_LOG =
+            Boolean.getBoolean("mcsplit.testLog");
+
     private static Constructor<ControllerState> csCtor;
     private static Method handleBindings;
     private static Method bindingUpdate;
+    private static Method processKeyBinds;
     private static boolean reflectionReady;
 
     private BridgeController() {
@@ -129,28 +131,107 @@ public final class BridgeController {
                     setBoolean(mgr, "controllerTheLastInput", true);
                 }
             }
+            closeLegacyCraftingOnStart();
+            debugLogScreen("before");
             handleBindings.invoke(mgr);
+            debugLogScreen("after");
         } catch (Throwable t) {
             LegacySplitBridge.LOGGER.error("Legacy4J controller update failed in bridge", t);
         }
         return true;
     }
 
+    private static void debugLogScreen(String phase) {
+        if (!DEBUG_LOG || !Splitscreen.isActive()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        GuiScreen screen = mc.currentScreen;
+        if (screen == null) {
+            return;
+        }
+        ControllerManager mgr = ControllerManager.getInstance();
+        float[] pt = mgr.getPointer(screen);
+        int[] vm = mgr.getVirtualMouse(screen);
+        wily.legacy.client.control.BindingState.Axis stick =
+                ControllerBinding.LEFT_STICK.axis();
+        LegacySplitBridge.LOGGER.info(
+                "[bridge-test] {} p={} screen={} dpad={}{}{}{} stick={},{},{} pt={},{} vm={},{}",
+                phase,
+                Gamepad.currentPlayer() + 1,
+                screen.getClass().getSimpleName(),
+                Gamepad.isDown(Gamepad.DPAD_UP) ? 1 : 0,
+                Gamepad.isDown(Gamepad.DPAD_DOWN) ? 1 : 0,
+                Gamepad.isDown(Gamepad.DPAD_LEFT) ? 1 : 0,
+                Gamepad.isDown(Gamepad.DPAD_RIGHT) ? 1 : 0,
+                stick.pressed ? 1 : 0,
+                String.format(java.util.Locale.ROOT, "%.3f", stick.x),
+                String.format(java.util.Locale.ROOT, "%.3f", stick.y),
+                pt == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", pt[0]),
+                pt == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", pt[1]),
+                vm == null ? "-" : vm[0] + "," + vm[1]);
+    }
+
+    public static void logScreenKey(GuiScreen screen, int key) {
+        if (DEBUG_LOG && Splitscreen.isActive()) {
+            LegacySplitBridge.LOGGER.info(
+                    "[bridge-test] key p={} screen={} key={}",
+                    Gamepad.currentPlayer() + 1,
+                    screen == null ? "null" : screen.getClass().getSimpleName(),
+                    key);
+        }
+    }
+
+    /**
+     * Legacy4J only closes GuiContainer screens on Start, but its replacement
+     * crafting screen extends GuiScreen directly, so Start does nothing there.
+     */
+    private static void closeLegacyCraftingOnStart() {
+        Minecraft mc = Minecraft.getMinecraft();
+        GuiScreen screen = mc.currentScreen;
+        if (screen == null || mc.player == null || !ControllerBinding.START.state().justPressed) {
+            return;
+        }
+        if (!"wily.legacy.client.screen.LegacyCraftingScreen".equals(screen.getClass().getName())) {
+            return;
+        }
+        if (ControllerManager.getInstance().getKeyboard().isOpen(screen)) {
+            return;
+        }
+        ControllerBinding.START.state().justPressed = false;
+        mc.player.closeScreen();
+    }
+
+    /** Reads Legacy4J's per-player key state without re-entering KeyBinding.isKeyDown(). */
+    public static boolean keyDown(KeyBinding key) {
+        return ((KeyBindingBridgeAccessor) (Object) key).bridge$getPressed();
+    }
+
+    /** Runs vanilla keybind actions (attack/use/inventory) for a secondary player. */
+    public static void runKeyBinds(Minecraft mc) {
+        try {
+            ensureReflection();
+            processKeyBinds.invoke(mc);
+        } catch (Throwable t) {
+            LegacySplitBridge.LOGGER.error("Vanilla keybind processing failed in bridge", t);
+        }
+    }
+
     public static void vanillaMovement(MovementInput input) {
         Minecraft mc = Minecraft.getMinecraft();
         GameSettings s = mc.gameSettings;
-        boolean forward = s.keyBindForward.isKeyDown();
-        boolean back = s.keyBindBack.isKeyDown();
-        boolean left = s.keyBindLeft.isKeyDown();
-        boolean right = s.keyBindRight.isKeyDown();
+        boolean forward = keyDown(s.keyBindForward);
+        boolean back = keyDown(s.keyBindBack);
+        boolean left = keyDown(s.keyBindLeft);
+        boolean right = keyDown(s.keyBindRight);
         input.moveForward = (forward ? 1.0F : 0.0F) - (back ? 1.0F : 0.0F);
         input.moveStrafe = (right ? 1.0F : 0.0F) - (left ? 1.0F : 0.0F);
         input.forwardKeyDown = forward;
         input.backKeyDown = back;
         input.leftKeyDown = left;
         input.rightKeyDown = right;
-        input.jump = s.keyBindJump.isKeyDown();
-        input.sneak = s.keyBindSneak.isKeyDown();
+        input.jump = keyDown(s.keyBindJump);
+        input.sneak = keyDown(s.keyBindSneak);
         if (input.moveForward != 0.0F && input.moveStrafe != 0.0F) {
             input.moveForward *= 0.70710677F;
             input.moveStrafe *= 0.70710677F;
@@ -199,6 +280,7 @@ public final class BridgeController {
         return name == null || "none".equals(name) ? "Controller" : name;
     }
 
+    @SuppressWarnings("unchecked")
     private static PlayerState capture(Minecraft mc) throws Exception {
         ControllerManager mgr = ControllerManager.getInstance();
         PlayerState st = new PlayerState();
@@ -227,6 +309,7 @@ public final class BridgeController {
         return st;
     }
 
+    @SuppressWarnings("unchecked")
     private static void apply(Minecraft mc, PlayerState st) throws Exception {
         ControllerManager mgr = ControllerManager.getInstance();
         setLong(mgr, "lastUpdateMillis", st.lastUpdateMillis);
@@ -432,6 +515,8 @@ public final class BridgeController {
         handleBindings.setAccessible(true);
         bindingUpdate = findMethod(ControllerBinding.class, "update", ControllerState.class);
         bindingUpdate.setAccessible(true);
+        processKeyBinds = findMethod(Minecraft.class, "func_184117_aA");
+        processKeyBinds.setAccessible(true);
         reflectionReady = true;
     }
 

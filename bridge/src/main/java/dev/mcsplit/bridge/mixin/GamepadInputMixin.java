@@ -2,7 +2,6 @@ package dev.mcsplit.bridge.mixin;
 
 import dev.mcsplit.bridge.BridgeController;
 import dev.splitscreen.GamepadInput;
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.MovementInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,14 +22,16 @@ public abstract class GamepadInputMixin extends MovementInput {
     @Inject(method = "isCrouching", at = @At("HEAD"), cancellable = true)
     private static void bridge$isCrouching(CallbackInfoReturnable<Boolean> cir) {
         if (BridgeController.isBridgeActive()) {
-            cir.setReturnValue(Minecraft.getMinecraft().gameSettings.keyBindSneak.isKeyDown());
+            cir.setReturnValue(BridgeController.keyDown(
+                    net.minecraft.client.Minecraft.getMinecraft().gameSettings.keyBindSneak));
         }
     }
 
     @Inject(method = "isSprinting", at = @At("HEAD"), cancellable = true)
     private static void bridge$isSprinting(CallbackInfoReturnable<Boolean> cir) {
         if (BridgeController.isBridgeActive()) {
-            cir.setReturnValue(Minecraft.getMinecraft().gameSettings.keyBindSprint.isKeyDown());
+            cir.setReturnValue(BridgeController.keyDown(
+                    net.minecraft.client.Minecraft.getMinecraft().gameSettings.keyBindSprint));
         }
     }
 }
