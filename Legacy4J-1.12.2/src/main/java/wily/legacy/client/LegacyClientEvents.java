@@ -7,7 +7,9 @@ import net.minecraft.client.audio.PositionedSoundRecord;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.advancements.GuiScreenAdvancements;
@@ -59,7 +61,7 @@ public class LegacyClientEvents {
     private double elytraMotionZ;
     private int lastSelectedSlot = -1;
     private long lastSelectionChange;
-    private long lastScreenClose;
+    private final Map<EntityPlayerSP, Long> lastScreenClose = new WeakHashMap<>();
     private boolean introShown;
     private static final Set<RenderGameOverlayEvent.ElementType> RAISED = EnumSet.of(RenderGameOverlayEvent.ElementType.HOTBAR, RenderGameOverlayEvent.ElementType.HEALTH, RenderGameOverlayEvent.ElementType.ARMOR, RenderGameOverlayEvent.ElementType.FOOD, RenderGameOverlayEvent.ElementType.AIR, RenderGameOverlayEvent.ElementType.HEALTHMOUNT, RenderGameOverlayEvent.ElementType.EXPERIENCE, RenderGameOverlayEvent.ElementType.JUMPBAR);
 
@@ -70,8 +72,10 @@ public class LegacyClientEvents {
     }
 
     private boolean canDisplayHUD() {
-        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
-        return (screen == null || screen instanceof GuiChat) && Minecraft.getSystemTime() - lastScreenClose > 100;
+        Minecraft minecraft = Minecraft.getMinecraft();
+        GuiScreen screen = minecraft.currentScreen;
+        Long lastClose = minecraft.player == null ? null : lastScreenClose.get(minecraft.player);
+        return (screen == null || screen instanceof GuiChat) && (lastClose == null || Minecraft.getSystemTime() - lastClose > 100);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -160,7 +164,7 @@ public class LegacyClientEvents {
             event.setGui(LegacyConfirmationScreen.info(parent, I18n.format(disconnected.legacy$getReason()), disconnected.legacy$getMessage().getFormattedText()));
         }
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
-            lastScreenClose = Minecraft.getSystemTime();
+            if (minecraft.player != null) lastScreenClose.put(minecraft.player, Minecraft.getSystemTime());
             if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen || minecraft.currentScreen instanceof LegacyCraftingScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);
         }
     }

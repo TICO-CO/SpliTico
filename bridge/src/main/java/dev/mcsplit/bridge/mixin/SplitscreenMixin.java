@@ -4,6 +4,7 @@ import dev.mcsplit.bridge.BridgeController;
 import dev.splitscreen.PlayerContext;
 import dev.splitscreen.Splitscreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -49,6 +50,18 @@ public abstract class SplitscreenMixin {
 
     @Inject(method = "handleScreens", at = @At("HEAD"), cancellable = true)
     private static void bridge$handleScreens(Minecraft mc, CallbackInfo ci) {
+        if (BridgeController.isBridgeActive()) {
+            ci.cancel();
+        }
+    }
+
+    /**
+     * Legacy4J owns control tooltips and the inventory pointer. Splitscreen's
+     * own drawCursor pass still renders its prompt card (including the stale
+     * virtual-keyboard hint) and cursor on secondary viewports, so skip it.
+     */
+    @Inject(method = "drawCursor", at = @At("HEAD"), cancellable = true)
+    private static void bridge$drawCursor(GuiScreen screen, int mouseX, int mouseY, CallbackInfo ci) {
         if (BridgeController.isBridgeActive()) {
             ci.cancel();
         }

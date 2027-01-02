@@ -190,6 +190,7 @@ public final class ControllerManager {
         return context().controllerTheLastInput;
     }
     public boolean isGameplayKeyDown(KeyBinding keyBinding) {
+        if (minecraft.currentScreen != null) return false;
         PlayerContext context = context();
         if (isToggle(keyBinding)) return context.toggledKeys.contains(keyBinding);
         ControllerBinding binding = ControllerMappings.get(keyBinding);
