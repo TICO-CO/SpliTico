@@ -1,0 +1,8 @@
+# Build outputs and caches
+bridge/.gradle/
+bridge/build/
+__pycache__/
+*.pyc
+
+# Runtime logs
+work/duo-launch.log
