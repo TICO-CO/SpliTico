@@ -474,6 +474,28 @@ class DuoTests(unittest.TestCase):
         self.assertEqual(screens["screen1"], "keyboard")
         self.assertEqual(aliases[ps3["guid"]], "PS3 Controller")
 
+    def test_device_config_accepts_four_controllers(self) -> None:
+        pads = [
+            {
+                "guid": f"{index:032x}",
+                "name": f"Pad {index}",
+                "sdl_name": f"Pad {index}",
+            }
+            for index in range(1, 5)
+        ]
+        assignments = {
+            f"screen{index}": f"controller:{pads[index - 1]['guid']}"
+            for index in range(1, 5)
+        }
+        self.assertEqual(assignment_errors(assignments, pads), [])
+        duplicate = dict(assignments)
+        duplicate["screen4"] = f"controller:{pads[0]['guid']}"
+        self.assertTrue(assignment_errors(duplicate, pads))
+        duplicate_keyboard = dict(assignments)
+        duplicate_keyboard["screen3"] = "keyboard"
+        duplicate_keyboard["screen1"] = "keyboard"
+        self.assertTrue(assignment_errors(duplicate_keyboard, pads))
+
     def test_write_device_config_preserves_screen_choices(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             game = Path(tmp)

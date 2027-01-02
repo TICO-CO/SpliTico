@@ -106,6 +106,28 @@ class VirtualPad:
 
 # GUIDs match entries in Legacy4J's gamecontrollerdb.txt, giving stable
 # controller names to select without touching physical controllers.
+PS3_VIRTUAL = {
+    "name": "PS3 Virtual",
+    "bus": 0x0003,
+    "vendor": 0x054C,
+    "product": 0x0268,
+    "version": 0x8111,
+    "mapping_name": "PS3 Controller",
+    # PS3 mapping start:b9, y:b2.
+    "start_button": 0x130 + 9,
+    "y_button": 0x132,
+}
+DRAGONRISE_VIRTUAL = {
+    "name": "DragonRise Virtual",
+    "bus": 0x0003,
+    "vendor": 0x0079,
+    "product": 0x0006,
+    "version": 0x0110,
+    "mapping_name": "DragonRise Inc. Generic USB Joystick",
+    # DragonRise mapping start:b9, y:b0.
+    "start_button": 0x130 + 9,
+    "y_button": 0x130,
+}
 XBOX_PROFILE = {
     "name": "Virtual Xbox",
     "bus": 0x0003,
@@ -113,7 +135,9 @@ XBOX_PROFILE = {
     "product": 0x028E,
     "version": 0x0110,
     "mapping_name": "Xbox 360 Controller",
-    "y_button": BTN_NORTH,
+    # SDL's built-in Xbox 360 mapping: start:b11, y:b4.
+    "start_button": 0x130 + 11,
+    "y_button": 0x130 + 4,
 }
 PS4_PROFILE = {
     "name": "Virtual PS4",
@@ -122,6 +146,8 @@ PS4_PROFILE = {
     "product": 0x0BA0,
     "version": 0x8111,
     "mapping_name": "PS4 Controller",
+    # PS4 mapping start:b9, y:b2.
+    "start_button": 0x130 + 9,
     "y_button": BTN_C,
 }
 
@@ -133,6 +159,18 @@ def create_pad(profile: dict) -> VirtualPad:
         profile["vendor"],
         profile["product"],
         profile["version"],
+    )
+
+
+def profile_guid(profile: dict) -> str:
+    """SDL GUID for a virtual pad profile (matches Linux controllerdb entries)."""
+    def le16(value: int) -> str:
+        text = f"{value:04x}"
+        return text[2:4] + text[0:2]
+
+    return (
+        f"{le16(profile['bus'])}0000{le16(profile['vendor'])}0000"
+        f"{le16(profile['product'])}0000{le16(profile['version'])}0000"
     )
 
 

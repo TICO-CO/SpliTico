@@ -17,32 +17,17 @@ from .duo import _client_pids, _stop_instance_clients, migrate_server_world, set
 from .launch import find_prism_launcher
 from .targets import prism_instance_dir
 from .util import read_text, write_text
-from .virtual_pad import VirtualKeyboard, VirtualPad, KEY_D, KEY_E, KEY_ESC, KEY_W, KEY_A
-
-
-PS3_VIRTUAL = {
-    "name": "PS3 Virtual",
-    "bus": 0x0003,
-    "vendor": 0x054C,
-    "product": 0x0268,
-    "version": 0x8111,
-    "mapping_name": "PS3 Controller",
-    # PS3 mapping start:b9, y:b2.
-    "start_button": 0x130 + 9,
-    "y_button": 0x132,
-}
-
-DRAGONRISE_VIRTUAL = {
-    "name": "DragonRise Virtual",
-    "bus": 0x0003,
-    "vendor": 0x0079,
-    "product": 0x0006,
-    "version": 0x0110,
-    "mapping_name": "DragonRise Inc. Generic USB Joystick",
-    # DragonRise mapping start:b9, y:b0.
-    "start_button": 0x130 + 9,
-    "y_button": 0x130,
-}
+from .virtual_pad import (
+    DRAGONRISE_VIRTUAL,
+    PS3_VIRTUAL,
+    VirtualKeyboard,
+    VirtualPad,
+    KEY_D,
+    KEY_E,
+    KEY_ESC,
+    KEY_W,
+    KEY_A,
+)
 
 
 def _wait_for(predicate, timeout: float, description: str) -> None:
@@ -82,10 +67,10 @@ def _stop_processes(processes: list[subprocess.Popen]) -> None:
                 pass
 
 
-def _add_test_jvm_args(cfg_path: Path) -> None:
+def _add_test_jvm_args(cfg_path: Path, save_name: str = "Duo_Test") -> None:
     text = read_text(cfg_path)
     extra = [
-        "-Dmcsplit.testSave=Duo_Test",
+        f"-Dmcsplit.testSave={save_name}",
         "-Dmcsplit.testLog=true",
         "-Dmcsplit.testPreferLastPs3=true",
         "-Dmcsplit.testKeyboard=true",

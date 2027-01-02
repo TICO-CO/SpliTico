@@ -25,6 +25,7 @@ from mcsplit_core.doctor import doctor
 from mcsplit_core.controller_test import run_controller_test
 from mcsplit_core.duo import doctor_duo, launch_duo, setup_duo
 from mcsplit_core.duo_test import run_duo_input_test
+from mcsplit_core.quad_test import run_quad_input_test
 from mcsplit_core.duo_server import install_server, start_server, stop_server
 from mcsplit_core.layout import set_bar_mode
 from mcsplit_core.launch import launch_target
@@ -163,6 +164,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="automated virtual-controller isolation test (no physical input needed)",
     )
     duo_test_inputs.add_argument("--base", default=DEFAULT_DUO_BASE, metavar="NAME")
+    duo_quad_inputs = duo_sub.add_parser(
+        "test-4players",
+        help="automated 4-controller simultaneous split-screen test",
+    )
+    duo_quad_inputs.add_argument("--base", default=DEFAULT_DUO_BASE, metavar="NAME")
     duo_sub.add_parser("server", help="install/start the single shared local server")
     duo_sub.add_parser("stop", help="stop the shared local server")
 
@@ -243,6 +249,8 @@ def main() -> None:
                 run_controller_test(args.name, args.seconds)
             elif args.duo_command == "test-inputs":
                 run_duo_input_test(args.base)
+            elif args.duo_command == "test-4players":
+                run_quad_input_test(args.base)
             elif args.duo_command == "server":
                 start_server()
             elif args.duo_command == "stop":

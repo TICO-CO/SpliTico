@@ -176,18 +176,21 @@ def assignment_errors(screens: dict[str, str], controllers: list[dict] | None = 
     }
     seen_keyboard = False
     seen_controllers: set[str] = set()
-    for key in ("screen1", "screen2"):
+    for key in SCREEN_KEYS:
+        optional = key in ("screen3", "screen4")
         value = screens.get(key)
         if not value:
-            errors.append(f"{key} is not assigned")
+            if not optional:
+                errors.append(f"{key} is not assigned")
             continue
         lower = value.strip().lower()
         if lower == "keyboard":
             if seen_keyboard:
-                errors.append("keyboard cannot be assigned to both screens")
+                errors.append("keyboard cannot be assigned to more than one screen")
             seen_keyboard = True
         elif lower in ("none", "unassigned"):
-            errors.append(f"{key} is unassigned")
+            if not optional:
+                errors.append(f"{key} is unassigned")
         elif lower.startswith("controller:"):
             ident = value.split(":", 1)[1].strip()
             if not ident:
@@ -199,7 +202,7 @@ def assignment_errors(screens: dict[str, str], controllers: list[dict] | None = 
             elif GUID_RE.fullmatch(ident):
                 guid = ident.lower()
                 if guid in seen_controllers:
-                    errors.append(f"controller {guid} is assigned to both screens")
+                    errors.append(f"controller {guid} is assigned to more than one screen")
                 seen_controllers.add(guid)
                 if detected and guid not in detected:
                     errors.append(f"{key} controller {guid} is not connected")
