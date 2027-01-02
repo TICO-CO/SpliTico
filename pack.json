@@ -9,7 +9,7 @@
       "version": "0.1.0",
       "file": "Legacy4J-0.1.0+mc1.12.2-srg.jar",
       "local": "patches/Legacy4J-0.1.0+mc1.12.2-srg.jar",
-      "sha512": "57b7121186068e626c51d74645ce0d236c0a213eec3c4e0b08749912230890474d6b985f0b7ee566c63d5aa732c52dba41aa0c78ee04ab7c405216231dc4624e"
+      "sha512": "4259589eba4510b25206d37369115369e8a8a4fd6fe3e87804af5a1d7cfb5c1947bed68f6c264b35da3cff93d47237aa6a0a43923a07c3d40e77add063a2ed0e"
     },
     {
       "name": "MixinBooter",
@@ -37,7 +37,7 @@
       "version": "0.1.0",
       "file": "legacysplitbridge-0.1.0.jar",
       "local": "bridge/dist/legacysplitbridge-0.1.0.jar",
-      "sha512": "306d01409e66a836a45989fc7a87d60134b37352c3576ff81d16d3cf1ce0a87f007458e81b69cc8e48659833323cbbe9e8333333d1d3e5ffb391612ebc5de371"
+      "sha512": "8651ab1fcee777cc8d67f4bbb3d8276e34ca8a57d9b1b2866c0126eea2a8d1a8e2ce0b631ca6bf3d9d5c7162afd0dea4783d3c52f99836893e2a239091c934c1"
     }
   ]
 }

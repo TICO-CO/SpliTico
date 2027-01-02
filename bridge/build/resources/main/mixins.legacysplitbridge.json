@@ -9,8 +9,15 @@
     "KeyBindingBridgeAccessor",
     "LegacyRenderUtilMixin",
     "PlayerContextMixin",
-    "ScreenNavigationMixin",
     "SplitscreenMixin",
-    "WheelKeysMixin"
+    "WheelKeysMixin",
+    "GamepadMixin",
+    "MovementInputFromOptionsMixin",
+    "KeyBindingMixin",
+    "MinecraftInputMixin",
+    "GuiScreenKeyboardMixin",
+    "MouseHelperMixin",
+    "EntityRendererMixin",
+    "MouseHelperAccessor"
   ]
 }

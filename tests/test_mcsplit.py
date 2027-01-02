@@ -12,15 +12,39 @@ from unittest import mock
 
 from mcsplit_core.config import sdl_config, sdl_mappings
 from mcsplit_core.controllers import sdl3_lib
-from mcsplit_core.duo import duo_instance_names, duo_launch_commands
-from mcsplit_core.install import duo_mods
+from mcsplit_core.device_config import (
+    assignment_errors,
+    default_assignments,
+    parse_device_config,
+    read_device_config,
+    render_device_config,
+    write_device_config,
+)
+from mcsplit_core.duo import (
+    RETIRED_SPLIT_NAME,
+    install_duo_launcher,
+    launch_duo,
+    migrate_server_world,
+    retire_legacy_split,
+    setup_duo,
+    unretire_legacy_split,
+)
+from mcsplit_core.layout import place_window
+from mcsplit_core.install import duo_mods, install_split_prism
 from mcsplit_core.install import (
+    SPLIT_CONFIG_PROPERTIES,
+    SPLIT_SCREEN_CONFIG,
     cfg_quote,
     has_forge_1122,
     parse_env_value,
     update_cfg_settings,
 )
-from mcsplit_core.launch import build_launch_env, launch_target
+from mcsplit_core.launch import (
+    build_launch_env,
+    detect_launcher,
+    launch_target,
+    require_prism_launcher,
+)
 from mcsplit_core.session import detect_display_session
 from mcsplit_core.targets import (
     Target,
@@ -77,6 +101,8 @@ class ConfigTests(unittest.TestCase):
             self.assertIn("controllerSupport=false", text)
             self.assertIn("other=keep", text)
             self.assertIn("added=yes", text)
+
+
 
 
 class ControllerMappingTests(unittest.TestCase):
@@ -340,6 +366,37 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(argv, ["/bin/fake-tl"])
             self.assertEqual(child_env["SDL_GAMECONTROLLERCONFIG"], sdl_config())
 
+    def test_detect_launcher_prefers_prism_then_tlauncher(self) -> None:
+        with (
+            mock.patch("mcsplit_core.launch.find_prism_launcher", return_value=["prism"]),
+            mock.patch("mcsplit_core.launch.find_tlauncher_command", return_value=["tl"]),
+        ):
+            self.assertEqual(detect_launcher(), "PrismLauncher")
+        with (
+            mock.patch("mcsplit_core.launch.find_prism_launcher", return_value=None),
+            mock.patch("mcsplit_core.launch.find_tlauncher_command", return_value=["tl"]),
+        ):
+            self.assertEqual(detect_launcher(), "TLauncher")
+        with (
+            mock.patch("mcsplit_core.launch.find_prism_launcher", return_value=None),
+            mock.patch("mcsplit_core.launch.find_tlauncher_command", return_value=None),
+        ):
+            self.assertIsNone(detect_launcher())
+
+    def test_require_prism_launcher_reports_missing_launchers(self) -> None:
+        with (
+            mock.patch("mcsplit_core.launch.find_prism_launcher", return_value=None),
+            mock.patch("mcsplit_core.launch.find_tlauncher_command", return_value=None),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "PrismLauncher or TLauncher"):
+                require_prism_launcher()
+        with (
+            mock.patch("mcsplit_core.launch.find_prism_launcher", return_value=None),
+            mock.patch("mcsplit_core.launch.find_tlauncher_command", return_value=["tl"]),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "TLauncher.*PrismLauncher"):
+                require_prism_launcher()
+
     def test_jinput_removes_sdl_mapping(self) -> None:
         target = Target("tlauncher", path="/tmp/.minecraft", jinput=True)
         env = build_launch_env(target, {"SDL_GAMECONTROLLERCONFIG": "old", "KEEP": "1"})
@@ -348,40 +405,229 @@ class LaunchTests(unittest.TestCase):
 
 
 class DuoTests(unittest.TestCase):
-    def test_instance_names(self) -> None:
-        self.assertEqual(
-            duo_instance_names("Base"),
-            ("Base", "Base P2"),
-        )
-
-    def test_launch_commands_offline_and_online(self) -> None:
-        offline = duo_launch_commands(
-            ["prismlauncher"], "Base", ("Alice", "Bob")
-        )
-        self.assertEqual(
-            offline,
-            [
-                ["prismlauncher", "--launch", "Base", "--server", "127.0.0.1", "--offline", "Alice"],
-                ["prismlauncher", "--launch", "Base P2", "--server", "127.0.0.1", "--offline", "Bob"],
-            ],
-        )
-        online = duo_launch_commands(["prismlauncher"], "Base", None)
-        self.assertEqual(
-            online,
-            [
-                ["prismlauncher", "--launch", "Base", "--server", "127.0.0.1"],
-                ["prismlauncher", "--launch", "Base P2", "--server", "127.0.0.1"],
-            ],
-        )
-
-    def test_duo_mods_excludes_splitscreen_and_bridge(self) -> None:
+    def test_split_mods_include_splitscreen_and_bridge(self) -> None:
         names = {mod["name"] for mod in duo_mods()}
         self.assertIn("Legacy4J", names)
-        self.assertNotIn("Splitscreen Co-op", names)
-        self.assertNotIn("Legacy Splitscreen Bridge", names)
+        self.assertIn("Splitscreen Co-op", names)
+        self.assertIn("Legacy Splitscreen Bridge", names)
 
-    def test_legacy4j_jar_has_background_input_and_pad_mapping(self) -> None:
-        jar = Path(__file__).resolve().parent.parent / "patches" / "Legacy4J-0.1.0+mc1.12.2-srg.jar"
+    def test_split_presets_keep_legacy_controller_bridge_config(self) -> None:
+        self.assertEqual(SPLIT_CONFIG_PROPERTIES["controllerSupport"], "false")
+        self.assertEqual(SPLIT_CONFIG_PROPERTIES["selectedControllerName"], "PS3")
+        self.assertEqual(SPLIT_SCREEN_CONFIG["player1Controller"], "true")
+        self.assertEqual(SPLIT_SCREEN_CONFIG["splitDirection"], "HORIZONTAL")
+        self.assertEqual(SPLIT_SCREEN_CONFIG["player1.controller"], "auto")
+
+    def test_install_split_prism_merges_split_configs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp) / "instance" / "minecraft"
+            game.mkdir(parents=True)
+            with mock.patch("mcsplit_core.install.install_prism", return_value=game):
+                result = install_split_prism("Base")
+            self.assertEqual(result, game)
+            props = (game / "config" / "legacy4j.properties").read_text(encoding="utf-8")
+            split = (game / "config" / "splitscreen-client.cfg").read_text(encoding="utf-8")
+            self.assertIn("controllerSupport=false", props)
+            self.assertIn("selectedControllerName=PS3", props)
+            self.assertIn("player1Controller=true", split)
+            self.assertIn("splitDirection=HORIZONTAL", split)
+            device_file = game / "config" / "mcsplit-devices.properties"
+            self.assertTrue(device_file.is_file())
+            screens, _aliases = parse_device_config(device_file.read_text(encoding="utf-8"))
+            self.assertTrue(
+                screens["screen1"] == "keyboard"
+                or screens["screen1"].startswith("controller:")
+            )
+            self.assertIn("screen2", screens)
+
+    def test_device_config_defaults_and_validation(self) -> None:
+        ps3 = {
+            "guid": "030000004c0500006802000011810000",
+            "name": "Sony PLAYSTATION(R)3 Controller",
+            "sdl_name": "PS3 Controller",
+        }
+        dragon = {
+            "guid": "03000000790000000600000010010000",
+            "name": "DragonRise Inc. Generic USB Joystick",
+            "sdl_name": "DragonRise Inc. Generic USB Joystick",
+        }
+        assignments = default_assignments([dragon, ps3])
+        self.assertEqual(assignments["screen1"], f"controller:{ps3['guid']}")
+        self.assertEqual(assignments["screen2"], f"controller:{dragon['guid']}")
+        one = default_assignments([ps3])
+        self.assertEqual(one["screen1"], f"controller:{ps3['guid']}")
+        self.assertEqual(one["screen2"], "keyboard")
+        none = default_assignments([])
+        self.assertEqual(none, {"screen1": "keyboard", "screen2": "none"})
+        self.assertTrue(assignment_errors({"screen1": "keyboard", "screen2": "keyboard"}, []))
+        self.assertTrue(
+            assignment_errors(
+                {
+                    "screen1": f"controller:{ps3['guid']}",
+                    "screen2": f"controller:{ps3['guid']}",
+                },
+                [ps3],
+            )
+        )
+        text = render_device_config({"screen1": "keyboard", "screen2": "none"}, [ps3])
+        screens, aliases = parse_device_config(text)
+        self.assertEqual(screens["screen1"], "keyboard")
+        self.assertEqual(aliases[ps3["guid"]], "PS3 Controller")
+
+    def test_write_device_config_preserves_screen_choices(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Path(tmp)
+            config = game / "config"
+            config.mkdir()
+            path = config / "mcsplit-devices.properties"
+            path.write_text("screen1=keyboard\nscreen2=none\n", encoding="utf-8")
+            screens = write_device_config(game, [])
+            self.assertEqual(screens["screen1"], "keyboard")
+            self.assertEqual(screens["screen2"], "none")
+            read_screens, _aliases = read_device_config(game)
+            self.assertEqual(read_screens["screen1"], "keyboard")
+
+    def test_unretire_and_retire_legacy_split_names(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "PrismLauncher"
+            main = base / "instances" / "Legacy Split 1.12.2"
+            retired = base / "instances" / RETIRED_SPLIT_NAME
+            retired.mkdir(parents=True)
+            (retired / ".mcsplit-instance").write_text("managed\n", encoding="utf-8")
+            (retired / "instance.cfg").write_text(
+                f"[General]\nname={RETIRED_SPLIT_NAME}\n", encoding="utf-8"
+            )
+
+            def lookup(name: str):
+                for path in (main, retired):
+                    if path.name == name and path.is_dir():
+                        return path
+                return None
+
+            with mock.patch("mcsplit_core.duo.prism_instance_dir", side_effect=lookup):
+                unretire_legacy_split()
+                self.assertTrue(main.is_dir())
+                self.assertFalse(retired.is_dir())
+                self.assertIn(
+                    "name=Legacy Split 1.12.2",
+                    (main / "instance.cfg").read_text(encoding="utf-8"),
+                )
+                retire_legacy_split()
+                self.assertTrue(retired.is_dir())
+                self.assertIn(
+                    f"name={RETIRED_SPLIT_NAME}",
+                    (retired / "instance.cfg").read_text(encoding="utf-8"),
+                )
+
+    def test_migrate_server_world_maps_player_data(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            server = root / "server"
+            world = server / "world"
+            (world / "playerdata").mkdir(parents=True)
+            (world / "level.dat").write_bytes(b"level")
+            (world / "playerdata" / "p1uid.dat").write_bytes(b"player1")
+            (world / "playerdata" / "p2uid.dat").write_bytes(b"player2")
+            (server / "usercache.json").write_text(
+                json.dumps([
+                    {"name": "Player1", "uuid": "p1uid"},
+                    {"name": "Player2", "uuid": "p2uid"},
+                ]),
+                encoding="utf-8",
+            )
+            instance = root / "instance"
+            game = instance / "minecraft"
+            (game / "config").mkdir(parents=True)
+            (game / "config" / "splitscreen-characters.properties").write_text(
+                "characters=tico\n", encoding="utf-8"
+            )
+            (game / "usercache.json").write_text(
+                json.dumps([
+                    {"name": "reverzee", "uuid": "hostuid"},
+                    {"name": "tico", "uuid": "ticouid"},
+                ]),
+                encoding="utf-8",
+            )
+            with (
+                mock.patch("mcsplit_core.duo.DUO_SERVER_DIR", server),
+                mock.patch("mcsplit_core.duo.prism_instance_dir", return_value=instance),
+            ):
+                migrate_server_world("Base")
+            dest = game / "saves" / "Duo World"
+            self.assertEqual((dest / "level.dat").read_bytes(), b"level")
+            self.assertEqual((dest / "playerdata" / "hostuid.dat").read_bytes(), b"player1")
+            self.assertEqual((dest / "playerdata" / "ticouid.dat").read_bytes(), b"player2")
+
+    def test_launch_duo_execs_single_normal_prism_instance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            instance = Path(tmp) / "instance"
+            with (
+                mock.patch("mcsplit_core.duo.setup_duo") as setup_mock,
+                mock.patch("mcsplit_core.duo.unretire_legacy_split"),
+                mock.patch("mcsplit_core.duo.prism_instance_dir", return_value=instance),
+                mock.patch("mcsplit_core.duo._client_pids", return_value=[]),
+                mock.patch("mcsplit_core.duo.require_prism_launcher", return_value=["prism"]),
+                mock.patch("mcsplit_core.duo.os.execvpe") as exec_mock,
+            ):
+                launch_duo("Base")
+        setup_mock.assert_called_once_with("Base", no_bootstrap=False)
+        exec_mock.assert_called_once()
+        args = exec_mock.call_args
+        self.assertEqual(args.args[0], "prism")
+        self.assertEqual(args.args[1], ["prism", "--launch", "Base"])
+        self.assertEqual(args.args[2], os.environ)
+
+    def test_launch_duo_skips_when_client_already_running(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            instance = Path(tmp) / "instance"
+            with (
+                mock.patch("mcsplit_core.duo.setup_duo"),
+                mock.patch("mcsplit_core.duo.unretire_legacy_split"),
+                mock.patch("mcsplit_core.duo.prism_instance_dir", return_value=instance),
+                mock.patch("mcsplit_core.duo._client_pids", return_value=[123]),
+                mock.patch("mcsplit_core.duo.require_prism_launcher") as launcher_mock,
+                mock.patch("mcsplit_core.duo.os.execvpe") as exec_mock,
+            ):
+                launch_duo("Base")
+        launcher_mock.assert_not_called()
+        exec_mock.assert_not_called()
+
+    def test_place_window_splits_monitor_into_equal_bands(self) -> None:
+        outputs = [
+            {
+                "name": "DP-1",
+                "primary": True,
+                "rect": {"x": 0, "y": 0, "width": 1920, "height": 1080},
+            }
+        ]
+        with mock.patch("mcsplit_core.layout.i3_command", return_value=True) as command:
+            self.assertTrue(place_window(42, 1, outputs, None, 3))
+        sent = [call.args[0] for call in command.call_args_list]
+        self.assertIn('[id="42"] resize set 1920 360', sent)
+        self.assertIn('[id="42"] move position 0 360', sent)
+
+    def test_install_duo_launcher_is_single_entry_point(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            data = Path(tmp) / "data"
+            with mock.patch.dict(os.environ, {"HOME": str(home), "XDG_DATA_HOME": str(data)}):
+                desktop = install_duo_launcher()
+            wrapper = home / ".local" / "bin" / "minecraft-duo"
+            self.assertTrue(wrapper.is_file())
+            self.assertTrue(os.access(wrapper, os.X_OK))
+            script = wrapper.read_text(encoding="utf-8")
+            self.assertIn("./mcsplit.py launch", script)
+            self.assertIn("duo-launch.log", script)
+            self.assertIn("notify-send", script)
+            self.assertIn("status=$?", script)
+            entry = desktop.read_text(encoding="utf-8")
+            self.assertIn("Name=Minecraft Duo", entry)
+            self.assertIn(f"Exec={wrapper}", entry)
+            self.assertIn("Terminal=false", entry)
+
+    def test_legacy4j_jar_has_per_player_context_and_pad_mapping(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        jar = root / "patches" / "Legacy4J-0.1.0+mc1.12.2-srg.jar"
         self.assertTrue(jar.is_file())
         import zipfile
 
@@ -392,6 +638,33 @@ class DuoTests(unittest.TestCase):
             cls = archive.read("wily/legacy/client/control/ControllerManager.class")
             self.assertIn(b"legacy.backgroundControllerInput", cls)
             self.assertIn(b"selectedControllerName", cls)
+            self.assertIn(b"updateSplitForPlayer", cls)
+            self.assertIn(b"suppressStartUntilRelease", cls)
+            self.assertIn(b"isGameplayKeyDown", cls)
+            self.assertIn(b"releaseGameplayKeys", cls)
+            self.assertIn(b"usesExternalMovement", cls)
+        bridge = root / "bridge" / "dist" / "legacysplitbridge-0.1.0.jar"
+        self.assertTrue(bridge.is_file())
+        with zipfile.ZipFile(bridge) as archive:
+            cls = archive.read("dev/mcsplit/bridge/BridgeController.class")
+            self.assertIn(b"updateForContext", cls)
+            self.assertIn(b"tickJoin", cls)
+            self.assertIn(b"isKeyboardBlocked", cls)
+            self.assertIn(b"isMouseBlocked", cls)
+            self.assertNotIn(b"snapshotBean", cls)
+            self.assertNotIn(b"PlayerState", cls)
+            names = set(archive.namelist())
+            self.assertIn("dev/mcsplit/bridge/DeviceAssignments.class", names)
+            for cls_name in (
+                "KeyBindingMixin",
+                "MovementInputFromOptionsMixin",
+                "MinecraftInputMixin",
+                "GuiScreenKeyboardMixin",
+                "MouseHelperMixin",
+                "MouseHelperAccessor",
+                "EntityRendererMixin",
+            ):
+                self.assertIn(f"dev/mcsplit/bridge/mixin/{cls_name}.class", names)
 
 
 if __name__ == "__main__":

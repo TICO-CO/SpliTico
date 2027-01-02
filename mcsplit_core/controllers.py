@@ -21,10 +21,49 @@ def normalize_name(name: str) -> str:
     return re.sub(r"\s+", " ", name).strip().lower()
 
 
+def legacy_mapping_names() -> dict[str, str]:
+    """Map SDL GUIDs to the controller names Legacy4J/Jamepad reports."""
+    lines = sdl_mappings()
+    legacy = next((mod for mod in PACK["mods"] if mod["name"] == "Legacy4J"), None)
+    if legacy:
+        candidates = []
+        if legacy.get("local"):
+            candidates.append(Path(__file__).resolve().parent.parent / legacy["local"])
+        candidates += [
+            CACHE / legacy["file"],
+            WORK / "mods" / legacy["file"],
+        ]
+        for path in candidates:
+            if not path.is_file():
+                continue
+            try:
+                with zipfile.ZipFile(path) as archive:
+                    embedded = archive.read("assets/legacy/gamecontrollerdb.txt").decode(
+                        "utf-8", errors="replace"
+                    )
+                lines = embedded.splitlines() + lines
+                break
+            except (OSError, KeyError, zipfile.BadZipFile):
+                continue
+    names: dict[str, str] = {}
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        parts = stripped.split(",", 2)
+        if len(parts) < 2:
+            continue
+        guid = parts[0].strip().lower()
+        if re.fullmatch(r"[0-9a-f]{32}", guid):
+            names[guid] = parts[1].strip()
+    return names
+
+
 def find_controllers() -> list[dict]:
     devs = Path("/proc/bus/input/devices")
     if not devs.is_file():
         return []
+    mapping_names = legacy_mapping_names()
     mapped_guids = {line.split(",", 1)[0].strip().lower() for line in sdl_mappings()}
     controllers = []
     for block in read_text(devs).split("\n\n"):
@@ -46,12 +85,14 @@ def find_controllers() -> list[dict]:
                 f"{_le16(int(ident['Bus'], 16))}0000{_le16(int(ident['Vendor'], 16))}0000"
                 f"{_le16(int(ident['Product'], 16))}0000{_le16(int(ident['Version'], 16))}0000"
             )
+        sdl_name = mapping_names.get(guid.lower(), "") if guid else ""
         controllers.append(
             {
                 "name": name.strip(),
+                "sdl_name": sdl_name,
                 "handlers": handlers.strip(),
                 "guid": guid,
-                "mapped": guid.lower() in mapped_guids if guid else False,
+                "mapped": bool(sdl_name) or (guid.lower() in mapped_guids if guid else False),
             }
         )
     return controllers

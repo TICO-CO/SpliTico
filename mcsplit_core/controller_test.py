@@ -33,6 +33,7 @@ def _event_device(name_substring: str) -> tuple[str, str]:
     if not devices.is_file():
         raise RuntimeError("cannot read /proc/bus/input/devices")
     needle = name_substring.lower()
+    candidates: list[tuple[int, str, str]] = []
     for block in read_text(devices).split("\n\n"):
         fields = dict(re.findall(r"^([NIH]): (.*)$", block, re.M))
         name = fields.get("N", "").strip()
@@ -47,8 +48,17 @@ def _event_device(name_substring: str) -> tuple[str, str]:
         match = re.search(r"\bevent(\d+)\b", handlers)
         if not match:
             continue
-        return name, f"/dev/input/event{match.group(1)}"
-    raise RuntimeError(f"controller not found: {name_substring!r}")
+        score = 0
+        if re.search(r"\bjs\d+\b", handlers):
+            score += 2
+        if name.lower() == needle:
+            score += 1
+        candidates.append((score, name, f"/dev/input/event{match.group(1)}"))
+    if not candidates:
+        raise RuntimeError(f"controller not found: {name_substring!r}")
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    _, name, path = candidates[0]
+    return name, path
 
 
 def _abs_range(fd: int, code: int) -> tuple[int, int, int]:

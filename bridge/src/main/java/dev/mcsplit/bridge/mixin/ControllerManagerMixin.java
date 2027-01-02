@@ -12,7 +12,7 @@ import wily.legacy.client.control.ControllerManager;
 public abstract class ControllerManagerMixin {
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
     private void bridge$update(CallbackInfo ci) {
-        if (BridgeController.updateManager()) {
+        if (BridgeController.handleControllerUpdate()) {
             ci.cancel();
         }
     }

@@ -2,75 +2,101 @@ package dev.mcsplit.bridge;
 
 import com.studiohartman.jamepad.ControllerState;
 import dev.mcsplit.bridge.mixin.KeyBindingBridgeAccessor;
+import dev.splitscreen.Characters;
 import dev.splitscreen.Gamepad;
 import dev.splitscreen.Splitscreen;
 import dev.splitscreen.input.RawPad;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.MovementInput;
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.storage.WorldInfo;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.control.BindingState;
 import wily.legacy.client.control.ControllerBinding;
 import wily.legacy.client.control.ControllerManager;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 /**
- * Glue between Splitscreen Co-op's per-player pad state and Legacy4J's console
- * controller handling. Legacy4J's ControllerManager is a singleton with global
- * state, so its state is snapshotted per PlayerContext.
+ * Integration between Splitscreen Co-op's per-player pad state and Legacy4J's
+ * per-player controller contexts. Legacy4J owns all controller/UI state per
+ * player; this bridge never snapshots or swaps that state.
  */
 public final class BridgeController {
-    private static final PlayerState[] STATES = new PlayerState[4];
-    private static final Map<String, Field> FIELD_CACHE = new HashMap<>();
+    private static final int MAX_PLAYERS = 4;
+    private static final boolean DEBUG_LOG = Boolean.getBoolean("mcsplit.testLog");
+    private static final boolean[][] KEY_PRESSED = new boolean[MAX_PLAYERS][];
+    private static final int[][] KEY_PRESS_TIME = new int[MAX_PLAYERS][];
+    private static final String[] LAST_SCREEN = new String[MAX_PLAYERS];
+    private static final long[] LAST_POS_LOG = new long[MAX_PLAYERS];
+    private static final boolean[] LAST_START = new boolean[MAX_PLAYERS];
     private static final Map<String, Field> CS_FIELDS = new HashMap<>();
-
-    private static final boolean DEBUG_LOG =
-            Boolean.getBoolean("mcsplit.testLog");
+    private static String lastAssignmentSummary = "";
+    private static final String[] LAST_LOGGED_DEVICE = new String[MAX_PLAYERS];
 
     private static Constructor<ControllerState> csCtor;
-    private static Method handleBindings;
-    private static Method bindingUpdate;
     private static Method processKeyBinds;
+    private static Method gamepadJustPressed;
     private static boolean reflectionReady;
+    private static boolean gamepadReflectionReady;
+    private static Field gamepadAssignedField;
+    private static Field gamepadOpenField;
+    private static boolean debugJoinLogged;
+    private static boolean testWorldAttempted;
+    private static boolean testKeyboardChecked;
+    private static boolean testMouseChecked;
 
     private BridgeController() {
     }
 
+    public static boolean isInGameWorld() {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc != null && mc.player != null && mc.world != null;
+    }
+
+    public static boolean isSplitManaged() {
+        return isInGameWorld();
+    }
+    public static boolean isKeyboardBlocked() {
+        return isInGameWorld();
+    }
+
+    public static boolean isMouseBlocked() {
+        return isInGameWorld();
+    }
+
+
     public static boolean isBridgeActive() {
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc == null || mc.player == null || !Splitscreen.isActive()) {
+        if (mc == null || mc.player == null || mc.world == null) {
             return false;
         }
         GuiScreen screen = mc.currentScreen;
-        // Splitscreen Co-op's own join/character/controller-settings screens keep
-        // using Splitscreen's pad handling so players can still join.
+        // Splitscreen's own join/character/controller-settings screens keep
+        // using Splitscreen's pad handling so players can still configure pads.
         return screen == null || !screen.getClass().getName().startsWith("dev.splitscreen.");
     }
 
-    /** True while any player is rendered in a split-screen viewport. */
     public static boolean isSplitViewportActive() {
         Minecraft mc = Minecraft.getMinecraft();
         return mc != null && mc.player != null && Splitscreen.isActive();
     }
 
-    /**
-     * Legacy4J's auto GUI scale is based on viewport height alone. Cap it so
-     * the fixed-width Legacy4J screens (348px crafting/inventory, 450px
-     * advancements, 328px SD leaderboards) still fit inside a split viewport.
-     */
     public static int splitSafeAutoGuiScale(int displayWidth, int displayHeight) {
         int standardHeight = Math.round(displayHeight / 180.0F) * 180;
         boolean sd = LegacyOptions.getUIMode().isSD();
@@ -80,126 +106,316 @@ public final class BridgeController {
         return Math.min(heightScale, widthScale);
     }
 
-    public static void saveState(int index, Minecraft mc) {
-        try {
-            STATES[index] = capture(mc);
-        } catch (Throwable t) {
-            LegacySplitBridge.LOGGER.error("Failed to save Legacy4J state for player {}", index + 1, t);
+    /**
+     * Called from ControllerManager.update() HEAD. Once Splitscreen has a
+     * secondary player, Legacy4J must not poll its global Jamepad selection;
+     * each player reads its own Splitscreen pad state instead.
+     */
+    public static boolean handleControllerUpdate() {
+        if (!isInGameWorld()) {
+            return false;
         }
-    }
-
-    public static void loadState(int index, Minecraft mc) {
-        try {
-            PlayerState state = STATES[index];
-            if (state == null) {
-                state = freshState(mc);
-                STATES[index] = state;
-            }
-            apply(mc, state);
-        } catch (Throwable t) {
-            LegacySplitBridge.LOGGER.error("Failed to load Legacy4J state for player {}", index + 1, t);
-        }
-    }
-
-    /** Called inside Splitscreen.runAs() for each secondary viewport, before rendering it. */
-    public static void updateForContext() {
+        int player = Gamepad.currentPlayer();
         if (!isBridgeActive()) {
-            return;
+            ControllerManager.getInstance().updateSplitForPlayer(player, null, null, false);
+            return true;
         }
-        ControllerManager.getInstance().update();
-    }
-
-    /** Replaces Legacy4J's ControllerManager.update(). */
-    public static boolean updateManager() {
-        try {
-            ensureReflection();
-            ControllerManager mgr = ControllerManager.getInstance();
-            long now = System.currentTimeMillis();
-            long last = getLong(mgr, "lastUpdateMillis");
-            int ticks = last == 0L ? 1 : clamp((int) (now - last), 1, 32);
-            setInt(mgr, "inputTicks", ticks);
-            setLong(mgr, "lastUpdateMillis", now);
-
-            ControllerState state = isBridgeActive() ? currentState() : null;
-            setObject(mgr, "connectedName", state != null ? currentPadName() : null);
-            if (state == null) {
-                setBoolean(mgr, "controllerTheLastInput", false);
-            }
-            for (ControllerBinding binding : ControllerBinding.ALL) {
-                bindingUpdate.invoke(binding, state);
-                if (binding.state().pressed) {
-                    setBoolean(mgr, "controllerTheLastInput", true);
-                }
-            }
-            closeLegacyCraftingOnStart();
-            debugLogScreen("before");
-            handleBindings.invoke(mgr);
-            debugLogScreen("after");
-        } catch (Throwable t) {
-            LegacySplitBridge.LOGGER.error("Legacy4J controller update failed in bridge", t);
-        }
+        updateManager(player);
         return true;
     }
 
-    private static void debugLogScreen(String phase) {
-        if (!DEBUG_LOG || !Splitscreen.isActive()) {
-            return;
+    /** Called for each viewport inside Splitscreen.runAs(), where currentPlayer is set. */
+    public static void updateForContext(int player) {
+        if (!Splitscreen.isActive()) return;
+        if (player >= 0 && player < MAX_PLAYERS) {
+            ControllerManager.getInstance().setActivePlayer(player);
         }
-        Minecraft mc = Minecraft.getMinecraft();
-        GuiScreen screen = mc.currentScreen;
-        if (screen == null) {
-            return;
+        if (isBridgeActive()) {
+            forceDeviceAssignments();
+            updateManager(player);
+        } else {
+            ControllerManager.getInstance().updateSplitForPlayer(player, null, null, false);
         }
-        ControllerManager mgr = ControllerManager.getInstance();
-        float[] pt = mgr.getPointer(screen);
-        int[] vm = mgr.getVirtualMouse(screen);
-        wily.legacy.client.control.BindingState.Axis stick =
-                ControllerBinding.LEFT_STICK.axis();
-        LegacySplitBridge.LOGGER.info(
-                "[bridge-test] {} p={} screen={} dpad={}{}{}{} stick={},{},{} pt={},{} vm={},{}",
-                phase,
-                Gamepad.currentPlayer() + 1,
-                screen.getClass().getSimpleName(),
-                Gamepad.isDown(Gamepad.DPAD_UP) ? 1 : 0,
-                Gamepad.isDown(Gamepad.DPAD_DOWN) ? 1 : 0,
-                Gamepad.isDown(Gamepad.DPAD_LEFT) ? 1 : 0,
-                Gamepad.isDown(Gamepad.DPAD_RIGHT) ? 1 : 0,
-                stick.pressed ? 1 : 0,
-                String.format(java.util.Locale.ROOT, "%.3f", stick.x),
-                String.format(java.util.Locale.ROOT, "%.3f", stick.y),
-                pt == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", pt[0]),
-                pt == null ? "-" : String.format(java.util.Locale.ROOT, "%.1f", pt[1]),
-                vm == null ? "-" : vm[0] + "," + vm[1]);
     }
 
-    public static void logScreenKey(GuiScreen screen, int key) {
-        if (DEBUG_LOG && Splitscreen.isActive()) {
-            LegacySplitBridge.LOGGER.info(
-                    "[bridge-test] key p={} screen={} key={}",
-                    Gamepad.currentPlayer() + 1,
-                    screen == null ? "null" : screen.getClass().getSimpleName(),
-                    key);
+    public static void updateManager() {
+        updateManager(DeviceAssignments.MAX_SCREENS > 0 ? Gamepad.currentPlayer() : 0);
+    }
+
+    public static void updateManager(int player) {
+        try {
+            if (player < 0 || player >= MAX_PLAYERS) player = 0;
+            ControllerState state = currentState(player);
+            String nowName = currentPadName(player);
+            ControllerManager.getInstance().updateSplitForPlayer(player, state, nowName);
+            if (DEBUG_LOG && player >= 0 && player < MAX_PLAYERS) {
+                Minecraft mc = Minecraft.getMinecraft();
+                GuiScreen screen = mc == null ? null : mc.currentScreen;
+                String name = screen == null ? "null" : screen.getClass().getSimpleName();
+                if (!name.equals(LAST_SCREEN[player])) {
+                    LAST_SCREEN[player] = name;
+                    LegacySplitBridge.LOGGER.info(
+                            "[split-test] p={} screen={} controller={}",
+                            player + 1, name, nowName);
+                }
+                long wall = System.currentTimeMillis();
+                if (wall - LAST_POS_LOG[player] >= 200L) {
+                    LAST_POS_LOG[player] = wall;
+                    EntityPlayerSP sp = mc == null ? null : mc.player;
+                    if (sp != null) {
+                        LegacySplitBridge.LOGGER.info(
+                                "[split-test] p={} tick pos=({},{},{}) yaw={} pitch={} move=({},{}) jump={} sneak={} raw=({},{})",
+                                player + 1,
+                                String.format(Locale.ROOT, "%.3f", sp.posX),
+                                String.format(Locale.ROOT, "%.3f", sp.posY),
+                                String.format(Locale.ROOT, "%.3f", sp.posZ),
+                                String.format(Locale.ROOT, "%.2f", sp.rotationYaw),
+                                String.format(Locale.ROOT, "%.2f", sp.rotationPitch),
+                                sp.movementInput == null ? 0.0F : sp.movementInput.moveForward,
+                                sp.movementInput == null ? 0.0F : sp.movementInput.moveStrafe,
+                                sp.movementInput != null && sp.movementInput.jump,
+                                sp.movementInput != null && sp.movementInput.sneak,
+                                String.format(Locale.ROOT, "%.2f", state == null ? 0.0F : state.leftStickX),
+                                String.format(Locale.ROOT, "%.2f", state == null ? 0.0F : state.leftStickY));
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            LegacySplitBridge.LOGGER.error("Legacy4J controller update failed in bridge", t);
         }
+    }
+
+    /** Called when Splitscreen loads a PlayerContext. */
+    public static void enterContext(int index, Minecraft mc) {
+        if (index < 0 || index >= MAX_PLAYERS) return;
+        ControllerManager.getInstance().setActivePlayer(index);
+        loadKeyState(index, mc);
+    }
+
+    /** Called before Splitscreen switches away from the active PlayerContext. */
+    public static void saveKeyState(int index, Minecraft mc) {
+        if (index < 0 || index >= MAX_PLAYERS || mc == null || mc.gameSettings == null) return;
+        KeyBinding[] keys = mc.gameSettings.keyBindings;
+        ensureKeyArrays(index, keys.length);
+        for (int i = 0; i < keys.length; i++) {
+            KeyBindingBridgeAccessor accessor = (KeyBindingBridgeAccessor) (Object) keys[i];
+            KEY_PRESSED[index][i] = accessor.bridge$getPressed();
+            KEY_PRESS_TIME[index][i] = accessor.bridge$getPressTime();
+        }
+    }
+
+    public static void loadKeyState(int index, Minecraft mc) {
+        if (index < 0 || index >= MAX_PLAYERS || mc == null || mc.gameSettings == null) return;
+        KeyBinding[] keys = mc.gameSettings.keyBindings;
+        ensureKeyArrays(index, keys.length);
+        for (int i = 0; i < keys.length; i++) {
+            KeyBindingBridgeAccessor accessor = (KeyBindingBridgeAccessor) (Object) keys[i];
+            accessor.bridge$setPressed(KEY_PRESSED[index][i]);
+            accessor.bridge$setPressTime(KEY_PRESS_TIME[index][i]);
+        }
+    }
+
+    public static void resetPlayer(int index, Minecraft mc) {
+        if (index < 0 || index >= MAX_PLAYERS) return;
+        ControllerManager.getInstance().resetPlayer(index);
+        LAST_START[index] = false;
+        if (mc != null && mc.gameSettings != null && index > 0) {
+            ensureKeyArrays(index, mc.gameSettings.keyBindings.length);
+            java.util.Arrays.fill(KEY_PRESSED[index], false);
+            java.util.Arrays.fill(KEY_PRESS_TIME[index], 0);
+        }
+    }
+
+    public static void clearAllTransientState() {
+        debugJoinLogged = false;
+        testWorldAttempted = false;
+        testKeyboardChecked = false;
+        testMouseChecked = false;
+        for (int i = 0; i < MAX_PLAYERS; i++) {
+            LAST_SCREEN[i] = null;
+            LAST_START[i] = false;
+            LAST_LOGGED_DEVICE[i] = null;
+        }
+        for (int i = 1; i < MAX_PLAYERS; i++) {
+            if (KEY_PRESSED[i] != null) java.util.Arrays.fill(KEY_PRESSED[i], false);
+            if (KEY_PRESS_TIME[i] != null) java.util.Arrays.fill(KEY_PRESS_TIME[i], 0);
+            ControllerManager.getInstance().resetPlayer(i);
+        }
+        ControllerManager.getInstance().setActivePlayer(0);
+    }
+
+    private static void ensureKeyArrays(int index, int length) {
+        if (KEY_PRESSED[index] == null || KEY_PRESSED[index].length != length) {
+            KEY_PRESSED[index] = new boolean[length];
+            KEY_PRESS_TIME[index] = new int[length];
+        }
+    }
+
+    /** Runs at client tick start, including the main menu, to keep pad identities stable. */
+    public static void tickEarly(Minecraft mc) {
+        if (mc == null) return;
+        try {
+            ControllerManager.setExternalMovement(true);
+            ensureControllerBindings();
+        } catch (Throwable t) {
+            LegacySplitBridge.LOGGER.error("Failed to bind host controllers", t);
+        }
+        if (mc.world == null) maybeOpenTestWorld(mc);
+    }
+
+    private static void ensureControllerBindings() throws Exception {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc != null) DeviceAssignments.refresh(mc.mcDataDir);
+        ensureGamepadReflection();
+        List<Gamepad.ControllerInfo> controllers = Gamepad.connected();
+        DeviceAssignments.resolve(controllers, Boolean.getBoolean("mcsplit.testPreferLastPs3"));
+        forceDeviceAssignments();
+        String summary = DeviceAssignments.summary();
+        if (!summary.equals(lastAssignmentSummary)) {
+            lastAssignmentSummary = summary;
+            LegacySplitBridge.LOGGER.info("Screen device assignment: {}", summary);
+        }
+    }
+
+    /** Re-applies fixed screen assignments after Splitscreen refreshes its pads. */
+    public static void forceDeviceAssignments() {
+        try {
+            ensureGamepadReflection();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> open = (Map<String, Object>) gamepadOpenField.get(null);
+            Object[] assigned = (Object[]) gamepadAssignedField.get(null);
+            for (int seat = 0; seat < MAX_PLAYERS; seat++) {
+                DeviceAssignments.Assignment assignment = DeviceAssignments.get(seat);
+                Object device = null;
+                if (assignment.isController()) {
+                    for (Object candidate : open.values()) {
+                        Method m = candidate.getClass().getDeclaredMethod("key");
+                        m.setAccessible(true);
+                        if (assignment.controllerKey.equals(m.invoke(candidate))) {
+                            device = candidate;
+                            break;
+                        }
+                    }
+                }
+                if (assigned[seat] != device) {
+                    assigned[seat] = device;
+                }
+                String described = assignment.describe();
+                if (!described.equals(LAST_LOGGED_DEVICE[seat])) {
+                    LAST_LOGGED_DEVICE[seat] = described;
+                    if (device != null) {
+                        LegacySplitBridge.LOGGER.info(
+                                "Bound screen {} to controller {} ({})",
+                                seat + 1, assignment.controllerKey, described);
+                    } else {
+                        LegacySplitBridge.LOGGER.info(
+                                "Screen {} uses {}", seat + 1, described);
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            LegacySplitBridge.LOGGER.error("Failed to force controller assignment", t);
+        }
+    }
+
+    private static void maybeOpenTestWorld(Minecraft mc) {
+        String raw = System.getProperty("mcsplit.testSave");
+        if (raw == null || raw.isEmpty() || testWorldAttempted) return;
+        if (mc.currentScreen == null) return;
+        String folder = raw.replace('_', ' ');
+        WorldInfo info = mc.getSaveLoader().getWorldInfo(folder);
+        if (info == null) {
+            testWorldAttempted = true;
+            LegacySplitBridge.LOGGER.error("Test save not found: {}", folder);
+            return;
+        }
+        testWorldAttempted = true;
+        LegacySplitBridge.LOGGER.info("Test automation opening save {} (folder {})", info.getWorldName(), folder);
+        mc.launchIntegratedServer(folder, info.getWorldName(), new WorldSettings(info));
     }
 
     /**
-     * Legacy4J only closes GuiContainer screens on Start, but its replacement
-     * crafting screen extends GuiScreen directly, so Start does nothing there.
+     * Runs once per client tick after Splitscreen's own tick. Watches the
+     * device explicitly assigned to each screen for START ("press Start to
+     * join"), instead of auto-assigning controllers to seats.
      */
-    private static void closeLegacyCraftingOnStart() {
-        Minecraft mc = Minecraft.getMinecraft();
-        GuiScreen screen = mc.currentScreen;
-        if (screen == null || mc.player == null || !ControllerBinding.START.state().justPressed) {
-            return;
+    public static void tickJoin(Minecraft mc) {
+        if (mc == null || mc.world == null || mc.player == null || mc.currentScreen != null) return;
+        if (mc.getIntegratedServer() == null) return;
+        if (Boolean.getBoolean("mcsplit.testKeyboard") && !testKeyboardChecked) {
+            testKeyboardChecked = true;
+            KeyBinding forward = mc.gameSettings.keyBindForward;
+            KeyBinding.setKeyBindState(forward.getKeyCode(), true);
+            KeyBinding.onTick(forward.getKeyCode());
+            boolean stillDown = forward.isKeyDown()
+                    || ((KeyBindingBridgeAccessor) (Object) forward).bridge$getPressTime() > 0;
+            LegacySplitBridge.LOGGER.info(
+                    "[split-test] keyboard blocked={}", !stillDown);
         }
-        if (!"wily.legacy.client.screen.LegacyCraftingScreen".equals(screen.getClass().getName())) {
-            return;
+        if (Boolean.getBoolean("mcsplit.testMouse") && !testMouseChecked) {
+            testMouseChecked = true;
+            mc.mouseHelper.mouseXYChange();
+            boolean free = !Mouse.isGrabbed();
+            boolean zero = mc.mouseHelper.deltaX == 0 && mc.mouseHelper.deltaY == 0;
+            LegacySplitBridge.LOGGER.info(
+                    "[split-test] mouse free={} deltaZero={}", free, zero);
         }
-        if (ControllerManager.getInstance().getKeyboard().isOpen(screen)) {
-            return;
+        try {
+            ensureControllerBindings();
+            for (int seat = 0; seat < MAX_PLAYERS; seat++) {
+                DeviceAssignments.Assignment assignment = DeviceAssignments.get(seat);
+                if (seat == 0) {
+                    LAST_START[seat] = assignment.isKeyboard() && keyboardStartDown();
+                    continue;
+                }
+                if (Splitscreen.isInGame(seat)) continue;
+                boolean start = false;
+                if (assignment.isController()) {
+                    start = gamepadJustPressed(assignment.controllerKey, Gamepad.START);
+                } else if (assignment.isKeyboard()) {
+                    boolean down = keyboardStartDown();
+                    start = down && !LAST_START[seat];
+                    LAST_START[seat] = down;
+                } else {
+                    LAST_START[seat] = false;
+                }
+                if (!start) continue;
+                ensureCharacterForSeat(seat);
+                LegacySplitBridge.LOGGER.info(
+                        "Screen {} joining with device {} (START pressed)",
+                        seat + 1, assignment.describe());
+                ControllerManager.getInstance().suppressStartUntilRelease(seat);
+                Splitscreen.join(seat);
+            }
+        } catch (Throwable t) {
+            LegacySplitBridge.LOGGER.error("Failed to handle START-to-join", t);
         }
-        ControllerBinding.START.state().justPressed = false;
-        mc.player.closeScreen();
+    }
+
+    private static boolean keyboardStartDown() {
+        return Keyboard.isCreated() && (Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)
+                || Keyboard.isKeyDown(Keyboard.KEY_RETURN));
+    }
+
+    private static void ensureCharacterForSeat(int seat) {
+        Set<String> used = new HashSet<String>();
+        for (int i = 0; i < MAX_PLAYERS; i++) {
+            String inSeat = Splitscreen.characterInSeat(i);
+            if (inSeat != null) used.add(inSeat.toLowerCase(Locale.ROOT));
+        }
+        List<String> available = new ArrayList<String>();
+        for (String name : Characters.list()) {
+            if (!used.contains(name.toLowerCase(Locale.ROOT))) available.add(name);
+        }
+        if (!available.isEmpty()) return;
+        String name = "Player" + (seat + 1);
+        if (!Characters.exists(name)) {
+            boolean created = Characters.create(name);
+            if (!created) {
+                name = "P" + (seat + 1);
+                Characters.create(name);
+            }
+        }
     }
 
     /** Reads Legacy4J's per-player key state without re-entering KeyBinding.isKeyDown(). */
@@ -207,7 +423,11 @@ public final class BridgeController {
         return ((KeyBindingBridgeAccessor) (Object) key).bridge$getPressed();
     }
 
-    /** Runs vanilla keybind actions (attack/use/inventory) for a secondary player. */
+    public static boolean gameplayKeyDown(KeyBinding key) {
+        return ControllerManager.getInstance().isGameplayKeyDown(key);
+    }
+
+    /** Runs vanilla keybind actions (attack/use/inventory) for the active player. */
     public static void runKeyBinds(Minecraft mc) {
         try {
             ensureReflection();
@@ -220,18 +440,18 @@ public final class BridgeController {
     public static void vanillaMovement(MovementInput input) {
         Minecraft mc = Minecraft.getMinecraft();
         GameSettings s = mc.gameSettings;
-        boolean forward = keyDown(s.keyBindForward);
-        boolean back = keyDown(s.keyBindBack);
-        boolean left = keyDown(s.keyBindLeft);
-        boolean right = keyDown(s.keyBindRight);
+        boolean forward = gameplayKeyDown(s.keyBindForward);
+        boolean back = gameplayKeyDown(s.keyBindBack);
+        boolean left = gameplayKeyDown(s.keyBindLeft);
+        boolean right = gameplayKeyDown(s.keyBindRight);
         input.moveForward = (forward ? 1.0F : 0.0F) - (back ? 1.0F : 0.0F);
-        input.moveStrafe = (right ? 1.0F : 0.0F) - (left ? 1.0F : 0.0F);
+        input.moveStrafe = (left ? 1.0F : 0.0F) - (right ? 1.0F : 0.0F);
         input.forwardKeyDown = forward;
         input.backKeyDown = back;
         input.leftKeyDown = left;
         input.rightKeyDown = right;
-        input.jump = keyDown(s.keyBindJump);
-        input.sneak = keyDown(s.keyBindSneak);
+        input.jump = gameplayKeyDown(s.keyBindJump);
+        input.sneak = gameplayKeyDown(s.keyBindSneak);
         if (input.moveForward != 0.0F && input.moveStrafe != 0.0F) {
             input.moveForward *= 0.70710677F;
             input.moveStrafe *= 0.70710677F;
@@ -242,252 +462,138 @@ public final class BridgeController {
         }
     }
 
-    private static ControllerState currentState() throws Exception {
+    public static void logScreenKey(GuiScreen screen, int key) {
+        if (DEBUG_LOG && Splitscreen.isActive()) {
+            LegacySplitBridge.LOGGER.info(
+                    "[bridge-test] key p={} screen={} key={}",
+                    Gamepad.currentPlayer() + 1,
+                    screen == null ? "null" : screen.getClass().getSimpleName(),
+                    key);
+        }
+    }
+
+    private static ControllerState currentState(int player) throws Exception {
         ensureReflection();
+        DeviceAssignments.Assignment assignment = DeviceAssignments.get(player);
+        if (assignment.isKeyboard()) {
+            ControllerState state = csCtor.newInstance();
+            fillKeyboardState(state);
+            return state;
+        }
+        if (!assignment.isController()) return null;
         ControllerState state = csCtor.newInstance();
-        boolean connected = true;
-        String name = currentPadName();
-        setCs(state, "isConnected", connected);
-        setCs(state, "controllerType", name);
-        setCs(state, "leftStickX", Gamepad.leftX());
-        setCs(state, "leftStickY", Gamepad.leftY());
-        setCs(state, "rightStickX", Gamepad.rightX());
-        setCs(state, "rightStickY", Gamepad.rightY());
-        setCs(state, "leftStickClick", Gamepad.isDown(Gamepad.LEFT_STICK));
-        setCs(state, "rightStickClick", Gamepad.isDown(Gamepad.RIGHT_STICK));
-        setCs(state, "leftTrigger", Gamepad.isDown(Gamepad.LT) ? 1.0F : 0.0F);
-        setCs(state, "rightTrigger", Gamepad.isDown(Gamepad.RT) ? 1.0F : 0.0F);
-        setCs(state, "a", Gamepad.isDown(Gamepad.A));
-        setCs(state, "b", Gamepad.isDown(Gamepad.B));
-        setCs(state, "x", Gamepad.isDown(Gamepad.X));
-        setCs(state, "y", Gamepad.isDown(Gamepad.Y));
-        setCs(state, "lb", Gamepad.isDown(Gamepad.LB));
-        setCs(state, "rb", Gamepad.isDown(Gamepad.RB));
-        setCs(state, "start", Gamepad.isDown(Gamepad.START));
-        setCs(state, "back", Gamepad.isDown(Gamepad.BACK));
-        setCs(state, "guide", Gamepad.isDown(RawPad.GUIDE));
-        setCs(state, "dpadUp", Gamepad.isDown(Gamepad.DPAD_UP));
-        setCs(state, "dpadDown", Gamepad.isDown(Gamepad.DPAD_DOWN));
-        setCs(state, "dpadLeft", Gamepad.isDown(Gamepad.DPAD_LEFT));
-        setCs(state, "dpadRight", Gamepad.isDown(Gamepad.DPAD_RIGHT));
-        setCs(state, "touchpadButton", Gamepad.isDown(Gamepad.TOUCHPAD));
-        setCs(state, "misc1", Gamepad.isDown(RawPad.GUIDE));
+        final ControllerState target = state;
+        final int seat = player;
+        try {
+            Gamepad.forPlayer(seat, () -> {
+                try {
+                    fillGamepadState(target, seat, assignment);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                return true;
+            });
+        } catch (RuntimeException e) {
+            if (e.getCause() instanceof Exception) throw (Exception) e.getCause();
+            throw e;
+        }
         return state;
     }
 
-    private static String currentPadName() {
-        String name = Gamepad.nameOf(Gamepad.currentPlayer());
-        return name == null || "none".equals(name) ? "Controller" : name;
+    private static void fillGamepadState(ControllerState state, int player, DeviceAssignments.Assignment assignment) throws Exception {
+        String name = assignment.resolvedName == null ? "Controller" : assignment.resolvedName;
+        boolean ignoreForTest = Boolean.getBoolean("mcsplit.testIgnorePlayer1") && player == 0;
+        setCs(state, "isConnected", true);
+        setCs(state, "controllerType", name);
+        setCs(state, "leftStickX", ignoreForTest ? 0.0F : Gamepad.leftX());
+        setCs(state, "leftStickY", ignoreForTest ? 0.0F : Gamepad.leftY());
+        setCs(state, "rightStickX", ignoreForTest ? 0.0F : Gamepad.rightX());
+        setCs(state, "rightStickY", ignoreForTest ? 0.0F : Gamepad.rightY());
+        setCs(state, "leftStickClick", !ignoreForTest && Gamepad.isDown(Gamepad.LEFT_STICK));
+        setCs(state, "rightStickClick", !ignoreForTest && Gamepad.isDown(Gamepad.RIGHT_STICK));
+        setCs(state, "leftTrigger", !ignoreForTest && Gamepad.isDown(Gamepad.LT) ? 1.0F : 0.0F);
+        setCs(state, "rightTrigger", !ignoreForTest && Gamepad.isDown(Gamepad.RT) ? 1.0F : 0.0F);
+        setCs(state, "a", !ignoreForTest && Gamepad.isDown(Gamepad.A));
+        setCs(state, "b", !ignoreForTest && Gamepad.isDown(Gamepad.B));
+        setCs(state, "x", !ignoreForTest && Gamepad.isDown(Gamepad.X));
+        setCs(state, "y", !ignoreForTest && Gamepad.isDown(Gamepad.Y));
+        setCs(state, "lb", !ignoreForTest && Gamepad.isDown(Gamepad.LB));
+        setCs(state, "rb", !ignoreForTest && Gamepad.isDown(Gamepad.RB));
+        setCs(state, "start", !ignoreForTest && Gamepad.isDown(Gamepad.START));
+        setCs(state, "back", !ignoreForTest && Gamepad.isDown(Gamepad.BACK));
+        setCs(state, "guide", !ignoreForTest && Gamepad.isDown(RawPad.GUIDE));
+        setCs(state, "dpadUp", !ignoreForTest && Gamepad.isDown(Gamepad.DPAD_UP));
+        setCs(state, "dpadDown", !ignoreForTest && Gamepad.isDown(Gamepad.DPAD_DOWN));
+        setCs(state, "dpadLeft", !ignoreForTest && Gamepad.isDown(Gamepad.DPAD_LEFT));
+        setCs(state, "dpadRight", !ignoreForTest && Gamepad.isDown(Gamepad.DPAD_RIGHT));
+        setCs(state, "touchpadButton", !ignoreForTest && Gamepad.isDown(Gamepad.TOUCHPAD));
+        setCs(state, "misc1", !ignoreForTest && Gamepad.isDown(RawPad.GUIDE));
     }
 
-    @SuppressWarnings("unchecked")
-    private static PlayerState capture(Minecraft mc) throws Exception {
-        ControllerManager mgr = ControllerManager.getInstance();
-        PlayerState st = new PlayerState();
-        st.lastUpdateMillis = getLong(mgr, "lastUpdateMillis");
-        st.inputTicks = getInt(mgr, "inputTicks");
-        st.controllerTheLastInput = getBoolean(mgr, "controllerTheLastInput");
-        st.connectedName = (String) getObject(mgr, "connectedName");
-        st.toggledKeys = new HashSet<KeyBinding>((Set<KeyBinding>) getObject(mgr, "toggledKeys"));
-        st.quickMoving = getStaticBoolean(ControllerManager.class, "quickMoving");
-        st.nav = snapshotBean(getObject(mgr, "navigation"));
-        st.keyboard = snapshotBean(getObject(mgr, "keyboard"));
-
-        st.bindings = new ArrayList<Map<String, Object>>();
-        for (ControllerBinding binding : ControllerBinding.ALL) {
-            st.bindings.add(snapshotBean(binding.state()));
-        }
-
-        KeyBinding[] keys = mc.gameSettings.keyBindings;
-        st.keyPressed = new boolean[keys.length];
-        st.keyPressTime = new int[keys.length];
-        for (int i = 0; i < keys.length; i++) {
-            KeyBindingBridgeAccessor accessor = (KeyBindingBridgeAccessor) (Object) keys[i];
-            st.keyPressed[i] = accessor.bridge$getPressed();
-            st.keyPressTime[i] = accessor.bridge$getPressTime();
-        }
-        return st;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void apply(Minecraft mc, PlayerState st) throws Exception {
-        ControllerManager mgr = ControllerManager.getInstance();
-        setLong(mgr, "lastUpdateMillis", st.lastUpdateMillis);
-        setInt(mgr, "inputTicks", st.inputTicks);
-        setBoolean(mgr, "controllerTheLastInput", st.controllerTheLastInput);
-        setObject(mgr, "connectedName", st.connectedName);
-        Set<KeyBinding> toggled = (Set<KeyBinding>) getObject(mgr, "toggledKeys");
-        toggled.clear();
-        toggled.addAll(st.toggledKeys);
-        setStatic(ControllerManager.class, "quickMoving", st.quickMoving);
-        restoreBean(getObject(mgr, "navigation"), st.nav);
-        restoreBean(getObject(mgr, "keyboard"), st.keyboard);
-
-        for (int i = 0; i < ControllerBinding.ALL.size(); i++) {
-            restoreBean(ControllerBinding.ALL.get(i).state(), st.bindings.get(i));
-        }
-        KeyBinding[] keys = mc.gameSettings.keyBindings;
-        for (int i = 0; i < keys.length && i < st.keyPressed.length; i++) {
-            KeyBindingBridgeAccessor accessor = (KeyBindingBridgeAccessor) (Object) keys[i];
-            accessor.bridge$setPressed(st.keyPressed[i]);
-            accessor.bridge$setPressTime(st.keyPressTime[i]);
+    private static boolean kbd(int key) {
+        try {
+            return Keyboard.isCreated() && Keyboard.isKeyDown(key);
+        } catch (Throwable t) {
+            return false;
         }
     }
 
-    private static PlayerState freshState(Minecraft mc) throws Exception {
-        PlayerState st = capture(mc);
-        st.lastUpdateMillis = 0L;
-        st.inputTicks = 1;
-        st.controllerTheLastInput = false;
-        st.connectedName = null;
-        st.toggledKeys.clear();
-        st.quickMoving = false;
-
-        for (Map<String, Object> b : st.bindings) {
-            b.put("justPressed", false);
-            b.put("pressed", false);
-            b.put("released", false);
-            // BindingState starts with timePressed = previousTimePressed = -1.
-            // Zero here makes crossedTime(0) fail, swallowing a player's first tap.
-            b.put("timePressed", -1);
-            b.put("previousTimePressed", -1);
-            b.put("blockAmount", 0);
-            if (b.containsKey("x")) {
-                b.put("x", 0.0F);
-                b.put("y", 0.0F);
-            }
-        }
-        st.nav.put("screen", null);
-        st.nav.put("focused", null);
-        st.nav.put("cursorDisabled", false);
-        st.nav.put("cursorHidden", false);
-        st.nav.put("lastMouseX", Integer.MIN_VALUE);
-        st.nav.put("lastMouseY", Integer.MIN_VALUE);
-        st.nav.put("pointerX", 0.0D);
-        st.nav.put("pointerY", 0.0D);
-        st.nav.put("pointerVirtual", false);
-        st.nav.put("heldClick", null);
-        st.nav.put("virtualMouse", null);
-        st.nav.put("justOpened", false);
-        st.nav.put("distributing", false);
-
-        st.keyboard.put("screen", null);
-        st.keyboard.put("focused", 0);
-        st.keyboard.put("shift", false);
-        st.keyboard.put("shiftLock", false);
-        st.keyboard.put("heldKey", null);
-
-        for (int i = 0; i < st.keyPressed.length; i++) {
-            st.keyPressed[i] = false;
-            st.keyPressTime[i] = 0;
-        }
-        return st;
+    /**
+     * Keyboard is a first-class screen device. It produces the exact same
+     * neutral controller actions as a pad, so every screen uses one mapping
+     * model regardless of device type.
+     */
+    private static void fillKeyboardState(ControllerState state) throws Exception {
+        float lx = (kbd(Keyboard.KEY_D) ? 1.0F : 0.0F) - (kbd(Keyboard.KEY_A) ? 1.0F : 0.0F);
+        float ly = (kbd(Keyboard.KEY_S) ? 1.0F : 0.0F) - (kbd(Keyboard.KEY_W) ? 1.0F : 0.0F);
+        float rx = (kbd(Keyboard.KEY_RIGHT) ? 1.0F : 0.0F) - (kbd(Keyboard.KEY_LEFT) ? 1.0F : 0.0F);
+        float ry = (kbd(Keyboard.KEY_DOWN) ? 1.0F : 0.0F) - (kbd(Keyboard.KEY_UP) ? 1.0F : 0.0F);
+        setCs(state, "isConnected", true);
+        setCs(state, "controllerType", "Keyboard");
+        setCs(state, "leftStickX", lx);
+        setCs(state, "leftStickY", ly);
+        setCs(state, "rightStickX", rx);
+        setCs(state, "rightStickY", ry);
+        setCs(state, "leftStickClick", kbd(Keyboard.KEY_LMENU));
+        setCs(state, "rightStickClick", kbd(Keyboard.KEY_LSHIFT));
+        setCs(state, "leftTrigger", kbd(Keyboard.KEY_F) ? 1.0F : 0.0F);
+        setCs(state, "rightTrigger", kbd(Keyboard.KEY_LCONTROL) ? 1.0F : 0.0F);
+        setCs(state, "a", kbd(Keyboard.KEY_SPACE) || kbd(Keyboard.KEY_RETURN));
+        setCs(state, "b", kbd(Keyboard.KEY_BACK));
+        setCs(state, "x", kbd(Keyboard.KEY_Q));
+        setCs(state, "y", kbd(Keyboard.KEY_E));
+        setCs(state, "lb", kbd(Keyboard.KEY_Z));
+        setCs(state, "rb", kbd(Keyboard.KEY_C));
+        setCs(state, "start", kbd(Keyboard.KEY_ESCAPE));
+        setCs(state, "back", kbd(Keyboard.KEY_TAB));
+        setCs(state, "guide", false);
+        setCs(state, "dpadUp", false);
+        setCs(state, "dpadDown", false);
+        setCs(state, "dpadLeft", false);
+        setCs(state, "dpadRight", false);
+        setCs(state, "touchpadButton", kbd(Keyboard.KEY_T));
+        setCs(state, "misc1", false);
     }
 
-    private static Map<String, Object> snapshotBean(Object bean) throws Exception {
-        Map<String, Object> out = new LinkedHashMap<String, Object>();
-        for (Class<?> c = bean.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
-            for (Field f : c.getDeclaredFields()) {
-                int mod = f.getModifiers();
-                if (Modifier.isStatic(mod) || Modifier.isFinal(mod)) {
-                    continue;
-                }
-                f.setAccessible(true);
-                out.put(f.getName(), copyValue(f.get(bean)));
-            }
+    private static String currentPadName(int player) {
+        DeviceAssignments.Assignment assignment = DeviceAssignments.get(player);
+        if (assignment.isKeyboard()) return "Keyboard";
+        if (assignment.isController()) {
+            return assignment.resolvedName == null ? "Controller" : assignment.resolvedName;
         }
-        return out;
-    }
-
-    private static void restoreBean(Object bean, Map<String, Object> snapshot) throws Exception {
-        for (Map.Entry<String, Object> entry : snapshot.entrySet()) {
-            Field f = findField(bean.getClass(), entry.getKey());
-            f.setAccessible(true);
-            f.set(bean, copyValue(entry.getValue()));
-        }
-    }
-
-    private static Object copyValue(Object value) {
-        if (value instanceof boolean[]) {
-            return ((boolean[]) value).clone();
-        }
-        if (value instanceof int[]) {
-            return ((int[]) value).clone();
-        }
-        if (value instanceof float[]) {
-            return ((float[]) value).clone();
-        }
-        if (value instanceof byte[]) {
-            return ((byte[]) value).clone();
-        }
-        if (value instanceof Map) {
-            return new LinkedHashMap<Object, Object>((Map<?, ?>) value);
-        }
-        if (value instanceof Set) {
-            return new LinkedHashSet<Object>((Set<?>) value);
-        }
-        if (value instanceof List) {
-            return new ArrayList<Object>((List<?>) value);
-        }
-        return value;
+        return "none";
     }
 
     private static Field findField(Class<?> cls, String name) {
-        String key = cls.getName() + "." + name;
-        Field cached = FIELD_CACHE.get(key);
-        if (cached != null) {
-            return cached;
-        }
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
             try {
                 Field f = c.getDeclaredField(name);
                 f.setAccessible(true);
-                FIELD_CACHE.put(key, f);
                 return f;
             } catch (NoSuchFieldException ignored) {
             }
         }
         throw new IllegalStateException("No field " + name + " on " + cls.getName());
-    }
-
-    private static Object getObject(Object target, String name) throws Exception {
-        return findField(target.getClass(), name).get(target);
-    }
-
-    private static long getLong(Object target, String name) throws Exception {
-        return findField(target.getClass(), name).getLong(target);
-    }
-
-    private static int getInt(Object target, String name) throws Exception {
-        return findField(target.getClass(), name).getInt(target);
-    }
-
-    private static boolean getBoolean(Object target, String name) throws Exception {
-        return findField(target.getClass(), name).getBoolean(target);
-    }
-
-    private static void setObject(Object target, String name, Object value) throws Exception {
-        findField(target.getClass(), name).set(target, value);
-    }
-
-    private static void setLong(Object target, String name, long value) throws Exception {
-        findField(target.getClass(), name).setLong(target, value);
-    }
-
-    private static void setInt(Object target, String name, int value) throws Exception {
-        findField(target.getClass(), name).setInt(target, value);
-    }
-
-    private static void setBoolean(Object target, String name, boolean value) throws Exception {
-        findField(target.getClass(), name).setBoolean(target, value);
-    }
-
-    private static boolean getStaticBoolean(Class<?> cls, String name) throws Exception {
-        return findField(cls, name).getBoolean(null);
-    }
-
-    private static void setStatic(Class<?> cls, String name, Object value) throws Exception {
-        findField(cls, name).set(null, value);
     }
 
     private static void setCs(ControllerState state, String name, Object value) throws Exception {
@@ -505,21 +611,6 @@ public final class BridgeController {
         }
     }
 
-    public static synchronized void ensureReflection() throws Exception {
-        if (reflectionReady) {
-            return;
-        }
-        csCtor = ControllerState.class.getDeclaredConstructor();
-        csCtor.setAccessible(true);
-        handleBindings = findMethod(ControllerManager.class, "handleBindings");
-        handleBindings.setAccessible(true);
-        bindingUpdate = findMethod(ControllerBinding.class, "update", ControllerState.class);
-        bindingUpdate.setAccessible(true);
-        processKeyBinds = findMethod(Minecraft.class, "func_184117_aA");
-        processKeyBinds.setAccessible(true);
-        reflectionReady = true;
-    }
-
     private static Method findMethod(Class<?> cls, String name, Class<?>... params) throws NoSuchMethodException {
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
             try {
@@ -530,21 +621,28 @@ public final class BridgeController {
         throw new NoSuchMethodException(cls.getName() + "." + name);
     }
 
-    private static int clamp(int value, int min, int max) {
-        return value < min ? min : (value > max ? max : value);
+    public static synchronized void ensureReflection() throws Exception {
+        if (reflectionReady) return;
+        csCtor = ControllerState.class.getDeclaredConstructor();
+        csCtor.setAccessible(true);
+        processKeyBinds = findMethod(Minecraft.class, "func_184117_aA");
+        processKeyBinds.setAccessible(true);
+        reflectionReady = true;
     }
 
-    private static final class PlayerState {
-        long lastUpdateMillis;
-        int inputTicks;
-        boolean controllerTheLastInput;
-        String connectedName;
-        Set<KeyBinding> toggledKeys;
-        boolean quickMoving;
-        Map<String, Object> nav;
-        Map<String, Object> keyboard;
-        List<Map<String, Object>> bindings;
-        boolean[] keyPressed;
-        int[] keyPressTime;
+    private static synchronized void ensureGamepadReflection() throws Exception {
+        if (gamepadReflectionReady) return;
+        gamepadJustPressed = Gamepad.class.getDeclaredMethod("justPressed", String.class, int.class);
+        gamepadJustPressed.setAccessible(true);
+        gamepadAssignedField = Gamepad.class.getDeclaredField("ASSIGNED");
+        gamepadAssignedField.setAccessible(true);
+        gamepadOpenField = Gamepad.class.getDeclaredField("OPEN");
+        gamepadOpenField.setAccessible(true);
+        gamepadReflectionReady = true;
+    }
+
+    private static boolean gamepadJustPressed(String key, int button) throws Exception {
+        ensureGamepadReflection();
+        return (Boolean) gamepadJustPressed.invoke(null, key, button);
     }
 }

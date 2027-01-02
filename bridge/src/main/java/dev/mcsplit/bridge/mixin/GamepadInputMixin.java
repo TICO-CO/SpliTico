@@ -22,7 +22,7 @@ public abstract class GamepadInputMixin extends MovementInput {
     @Inject(method = "isCrouching", at = @At("HEAD"), cancellable = true)
     private static void bridge$isCrouching(CallbackInfoReturnable<Boolean> cir) {
         if (BridgeController.isBridgeActive()) {
-            cir.setReturnValue(BridgeController.keyDown(
+            cir.setReturnValue(BridgeController.gameplayKeyDown(
                     net.minecraft.client.Minecraft.getMinecraft().gameSettings.keyBindSneak));
         }
     }
@@ -30,7 +30,7 @@ public abstract class GamepadInputMixin extends MovementInput {
     @Inject(method = "isSprinting", at = @At("HEAD"), cancellable = true)
     private static void bridge$isSprinting(CallbackInfoReturnable<Boolean> cir) {
         if (BridgeController.isBridgeActive()) {
-            cir.setReturnValue(BridgeController.keyDown(
+            cir.setReturnValue(BridgeController.gameplayKeyDown(
                     net.minecraft.client.Minecraft.getMinecraft().gameSettings.keyBindSprint));
         }
     }

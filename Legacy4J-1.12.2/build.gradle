@@ -1,0 +1,97 @@
+plugins {
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.29,8.0)'
+    id 'net.minecraftforge.renamer' version '1.0.14'
+}
+
+version = "${mod_version}+mc${minecraft_version}"
+group = maven_group
+base.archivesName = archives_base_name
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+renamer.enableMixinRefmaps {
+    config "mixins.${mod_id}.json"
+}
+renamer.mixin.source(sourceSets.main) {
+    refMap = "mixins.${mod_id}.refmap.json"
+}
+renamer.mixin.jar(tasks.named('jar', Jar))
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = 'srg'
+    mappings renamer.mixin.generatedMappings
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+            systemProperty 'fml.coreMods.load', coremod_plugin_class
+            renamer.mixin.run(it)
+        }
+        register('client')
+        register('server') {
+            workingDir = layout.projectDirectory.dir('run/server')
+            args 'nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    maven {
+        name = 'CleanroomMC'
+        url = 'https://maven.cleanroommc.com'
+    }
+    mavenCentral()
+}
+
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
+dependencies {
+    shade "com.badlogicgames.jamepad:jamepad:${jamepad_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation("zone.rong:mixinbooter:${mixin_booter_version}") {
+        transitive = false
+    }
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.5'
+}
+renamer.mappings(minecraft.dependency.toSrg)
+
+processResources {
+    inputs.property 'version', version
+
+    filesMatching('mcmod.info') {
+        expand 'version': version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes([
+            'FMLCorePlugin': coremod_plugin_class,
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true'
+        ])
+    }
+    from('LICENSE.md') {
+        rename { "LICENSE_${base.archivesName.get()}" }
+    }
+    from({ configurations.shade.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF', 'META-INF/maven/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

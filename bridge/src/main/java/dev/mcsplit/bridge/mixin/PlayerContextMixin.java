@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerContextMixin {
     @Inject(method = "save", at = @At("HEAD"))
     private void bridge$save(Minecraft mc, CallbackInfo ci) {
-        BridgeController.saveState(((PlayerContext) (Object) this).index, mc);
+        BridgeController.saveKeyState(((PlayerContext) (Object) this).index, mc);
     }
 
     @Inject(method = "load", at = @At("TAIL"))
     private void bridge$load(Minecraft mc, CallbackInfo ci) {
-        BridgeController.loadState(((PlayerContext) (Object) this).index, mc);
+        BridgeController.enterContext(((PlayerContext) (Object) this).index, mc);
         if (Splitscreen.isActive() && mc.player != null && mc.currentScreen == null) {
             // Secondary players never get vanilla's setIngameFocus after joining,
             // which vanilla's held-attack block breaking requires.

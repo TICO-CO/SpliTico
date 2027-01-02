@@ -37,6 +37,16 @@ public abstract class SplitscreenMixin {
         }
     }
 
+    @Inject(method = "handleGamepadActions(Lnet/minecraft/client/Minecraft;Z)V", at = @At("HEAD"), cancellable = true)
+    private static void bridge$handleGamepadActionsPrivate(Minecraft mc, boolean primary, CallbackInfo ci) {
+        if (BridgeController.isBridgeActive()) {
+            if (mc.currentScreen == null && !primary) {
+                BridgeController.runKeyBinds(mc);
+            }
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "handleScreens", at = @At("HEAD"), cancellable = true)
     private static void bridge$handleScreens(Minecraft mc, CallbackInfo ci) {
         if (BridgeController.isBridgeActive()) {
@@ -55,8 +65,28 @@ public abstract class SplitscreenMixin {
               target = "Ldev/splitscreen/Splitscreen;runAs(Ldev/splitscreen/PlayerContext;Ljava/lang/Runnable;)V"))
     private static void bridge$renderAs(PlayerContext ctx, Runnable action) {
         Splitscreen.runAs(ctx, () -> {
-            BridgeController.updateForContext();
+            BridgeController.updateForContext(ctx.index);
             action.run();
         });
+    }
+
+    @Inject(method = "afterPrimaryTick", at = @At("HEAD"))
+    private static void bridge$tickEarly(CallbackInfo ci) {
+        BridgeController.tickEarly(Minecraft.getMinecraft());
+    }
+
+    @Inject(method = "afterPrimaryTick", at = @At("TAIL"))
+    private static void bridge$tickJoin(CallbackInfo ci) {
+        BridgeController.tickJoin(Minecraft.getMinecraft());
+    }
+
+    @Inject(method = "leave(I)V", at = @At("TAIL"))
+    private static void bridge$resetPlayer(int index, CallbackInfo ci) {
+        BridgeController.resetPlayer(index, Minecraft.getMinecraft());
+    }
+
+    @Inject(method = "leave()V", at = @At("TAIL"))
+    private static void bridge$resetAll(CallbackInfo ci) {
+        BridgeController.clearAllTransientState();
     }
 }

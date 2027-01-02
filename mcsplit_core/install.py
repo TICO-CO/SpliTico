@@ -27,6 +27,7 @@ from .config import (
     sdl_mappings,
     tlauncher_dirs,
 )
+from .device_config import write_device_config
 from .util import merge_properties, read_text, sha512, write_json, write_text
 
 JAVA8_MARKER = "1.8."
@@ -86,7 +87,7 @@ def remove_managed_jars(mods_dir: Path) -> None:
 
 
 def duo_mods() -> list[dict]:
-    return [mod for mod in PACK["mods"] if mod["name"] not in DUO_EXCLUDED_MODS]
+    return list(PACK["mods"])
 
 
 def install_mods(mods_dir: Path, mods: list[dict] | None = None) -> None:
@@ -344,6 +345,50 @@ def install_duo_prism(
     print(f"  controller: {controller_name or DUO_CONTROLLER_NAMES[controller_index]!r}")
     print("  controllerSupport=true (Legacy4J native input)")
     return game
+
+SPLIT_CONFIG_PROPERTIES = {
+    "controllerSupport": "false",
+    "selectedController": "0",
+    "selectedControllerName": "PS3",
+    "controllerInvertLeftX": "false",
+    "controllerInvertLeftY": "false",
+}
+SPLIT_SCREEN_CONFIG = {
+    "splitDirection": "HORIZONTAL",
+    "screenOrder": "1234",
+    "player1Controller": "true",
+    "player1Keyboard": "false",
+    "otherPlayerSounds": "true",
+    "player1.controller": "auto",
+    "player2.controller": "auto",
+}
+
+
+def install_split_prism(
+    name: str = "Legacy Split 1.12.2",
+    force: bool = False,
+    data_dir: Path | None = None,
+) -> Path:
+    """Install one normal Prism instance with the split-screen mod stack."""
+    game = install_prism(name, force, use_jinput=False, data_dir=data_dir)
+    instance_cfg_path = game.parent / "instance.cfg"
+    update_cfg_settings(
+        instance_cfg_path,
+        ("-Dsplitscreen.sdl=on", "-Dlegacy.backgroundControllerInput=true"),
+        {"SDL_GAMECONTROLLERCONFIG": sdl_config()},
+    )
+    ensure_duo_options(game / "options.txt")
+    merge_properties(game / "config" / "legacy4j.properties", SPLIT_CONFIG_PROPERTIES)
+    merge_properties(game / "config" / "splitscreen-client.cfg", SPLIT_SCREEN_CONFIG)
+    assignments = write_device_config(game)
+    print(f"  split:  {game / 'config' / 'splitscreen-client.cfg'} (horizontal)")
+    print(
+        "  devices: screen1="
+        f"{assignments.get('screen1')}, screen2={assignments.get('screen2')} "
+        f"({game / 'config' / 'mcsplit-devices.properties'})"
+    )
+    return game
+
 
 def has_forge_1122(game_dir: Path) -> bool:
     versions = game_dir / "versions"

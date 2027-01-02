@@ -160,18 +160,22 @@ def place_window(
     slot: int,
     outputs: list[dict],
     output_name: str | None = None,
+    total_slots: int = 2,
 ) -> bool:
     output = choose_output(outputs, output_name)
     if output is None:
         return False
+    total_slots = max(1, int(total_slots))
+    slot = max(0, min(int(slot), total_slots - 1))
     name = str(output.get("name", ""))
     rect = output["rect"]
     width = int(rect["width"])
     total_height = int(rect["height"])
-    top_height = total_height // 2
-    height = top_height if slot == 0 else total_height - top_height
+    top = total_height * slot // total_slots
+    bottom = total_height * (slot + 1) // total_slots
+    height = bottom - top
     x = int(rect["x"])
-    y = int(rect["y"]) + (0 if slot == 0 else top_height)
+    y = int(rect["y"]) + top
     commands = [
         f'[id="{window_id}"] floating enable',
         f'[id="{window_id}"] border none',

@@ -11,15 +11,16 @@ PACK = json.loads((ROOT / "pack.json").read_text(encoding="utf-8"))
 WORK = ROOT / "work"
 CACHE = WORK / "mods"
 STATE_FILE = WORK / "target.json"
+DUO_CONTROLLERS_FILE = WORK / "duo-controllers.json"
 CONTROLLERDB = ROOT / "controllerdb.txt"
 
 DEFAULT_PRISM_NAME = "Legacy Split 1.12.2"
-DEFAULT_DUO_BASE = "Legacy Duo 1.12.2"
+DEFAULT_DUO_BASE = DEFAULT_PRISM_NAME
 DUO_P2_SUFFIX = " P2"
 PRISM_FLATPAK_ID = "org.prismlauncher.PrismLauncher"
 MARKER = ".mcsplit-instance"
 
-# Two-instance mode: one Legacy4J-only instance per physical controller.
+# Legacy split-screen mode: one normal game with per-controller players.
 DUO_EXCLUDED_MODS = {"Splitscreen Co-op", "Legacy Splitscreen Bridge"}
 DUO_JVM_ARGS = ("-Dlegacy.backgroundControllerInput=true",)
 DUO_OFFLINE_NAMES = ("Player1", "Player2")

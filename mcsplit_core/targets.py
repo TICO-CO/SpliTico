@@ -162,6 +162,12 @@ def resolve_install_target(
 ) -> Target:
     target = resolve_target(prism_spec, tlauncher_spec, dir_spec, mode="install")
     if target is None:
+        from .launch import detect_launcher
+
+        if detect_launcher() is None:
+            raise RuntimeError(
+                "no supported Minecraft launcher found: install PrismLauncher or TLauncher"
+            )
         raise RuntimeError(
             "no PrismLauncher or TLauncher target found; use "
             "--prism [NAME], --tlauncher [GAME_DIR] or --dir GAME_DIR"

@@ -5,10 +5,10 @@ Commands:
   setup           One-step install: bootstrap, install, diagnose, remember target.
   install         Install into PrismLauncher, TLauncher or a Forge game directory.
   doctor          Check display session, Java 8, controllers, mods and logs.
-  launch          Launch PrismLauncher or TLauncher with SDL mappings applied.
+  launch          Launch Minecraft normally; extra controllers press Start to join.
   map-controller  Interactive SDL3 mapping wizard for a connected controller.
   bootstrap       Download and verify the pinned jars into work/mods/.
-  duo             Install/launch two separate instances, one per controller.
+  duo             Split-screen mod mode (Legacy4J + Splitscreen Co-op).
 """
 
 from __future__ import annotations
@@ -19,14 +19,12 @@ import sys
 from mcsplit_core.config import (
     DEFAULT_DUO_BASE,
     DEFAULT_PRISM_NAME,
-    DUO_CONTROLLER_NAMES,
-    DUO_OFFLINE_NAMES,
-    DUO_P2_SUFFIX,
 )
 from mcsplit_core.controllers import check_mappings, map_controller
 from mcsplit_core.doctor import doctor
 from mcsplit_core.controller_test import run_controller_test
 from mcsplit_core.duo import doctor_duo, launch_duo, setup_duo
+from mcsplit_core.duo_test import run_duo_input_test
 from mcsplit_core.duo_server import install_server, start_server, stop_server
 from mcsplit_core.layout import set_bar_mode
 from mcsplit_core.launch import launch_target
@@ -115,58 +113,44 @@ def build_parser() -> argparse.ArgumentParser:
     doc = sub.add_parser("doctor", help="check environment and installation")
     _add_target_args(doc)
 
-    run = sub.add_parser("launch", help="launch PrismLauncher or TLauncher")
+    run = sub.add_parser(
+        "launch",
+        help="launch Minecraft normally; extra controllers press Start to join",
+    )
     _add_target_args(run, include_dir=False)
     run.add_argument(
         "--launcher-cmd",
         metavar="CMD",
-        help="override the TLauncher command",
+        help="override the TLauncher command (legacy single-instance launch)",
+    )
+    run.add_argument(
+        "--base",
+        default=DEFAULT_DUO_BASE,
+        metavar="NAME",
+        help=f"split-screen Prism instance (default: {DEFAULT_DUO_BASE!r})",
     )
 
     duo = sub.add_parser(
         "duo",
-        help="two separate instances, one Legacy4J-only instance per controller",
+        help="split-screen mod mode (Legacy4J + Splitscreen Co-op)",
     )
     duo_sub = duo.add_subparsers(dest="duo_command", required=True)
-    duo_setup = duo_sub.add_parser("setup", help="install/update both duo Prism instances")
+    duo_setup = duo_sub.add_parser(
+        "setup", help="install/update the split-screen Prism instance"
+    )
     duo_setup.add_argument(
         "--base",
         default=DEFAULT_DUO_BASE,
         metavar="NAME",
-        help=f"base instance name; second is '<NAME>{DUO_P2_SUFFIX}' (default: {DEFAULT_DUO_BASE!r})",
+        help=f"split-screen Prism instance (default: {DEFAULT_DUO_BASE!r})",
     )
-    duo_setup.add_argument(
-        "--p1-controller",
-        default=DUO_CONTROLLER_NAMES[0],
-        metavar="NAME",
-        help=f"controller name substring for Player 1 (default: {DUO_CONTROLLER_NAMES[0]!r})",
-    )
-    duo_setup.add_argument(
-        "--p2-controller",
-        default=DUO_CONTROLLER_NAMES[1],
-        metavar="NAME",
-        help=f"controller name substring for Player 2 (default: {DUO_CONTROLLER_NAMES[1]!r})",
-    )
-    duo_setup.add_argument("--force", action="store_true", help="adopt/overwrite existing instances")
+    duo_setup.add_argument("--force", action="store_true", help="adopt/overwrite existing instance")
     duo_setup.add_argument("--no-bootstrap", action="store_true", help="skip cached jar verification")
-    duo_launch = duo_sub.add_parser("launch", help="launch both duo instances")
+    duo_launch = duo_sub.add_parser(
+        "launch", help="launch Minecraft normally; extra controllers press Start to join"
+    )
     duo_launch.add_argument("--base", default=DEFAULT_DUO_BASE, metavar="NAME")
-    duo_launch.add_argument(
-        "--online",
-        action="store_true",
-        help="use the active Prism account instead of distinct offline names",
-    )
-    duo_launch.add_argument(
-        "--names",
-        metavar="N1,N2",
-        help=f"offline player names (default: {','.join(DUO_OFFLINE_NAMES)})",
-    )
-    duo_launch.add_argument(
-        "--output",
-        metavar="NAME",
-        help="i3 output/monitor for both windows (default: primary)",
-    )
-    duo_doctor = duo_sub.add_parser("doctor", help="check both duo instances")
+    duo_doctor = duo_sub.add_parser("doctor", help="check split-screen instance and config")
     duo_doctor.add_argument("--base", default=DEFAULT_DUO_BASE, metavar="NAME")
     duo_test = duo_sub.add_parser(
         "test-controller",
@@ -174,6 +158,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     duo_test.add_argument("--name", default="DragonRise", metavar="NAME")
     duo_test.add_argument("--seconds", type=float, default=30.0, metavar="N")
+    duo_test_inputs = duo_sub.add_parser(
+        "test-inputs",
+        help="automated virtual-controller isolation test (no physical input needed)",
+    )
+    duo_test_inputs.add_argument("--base", default=DEFAULT_DUO_BASE, metavar="NAME")
     duo_sub.add_parser("server", help="install/start the single shared local server")
     duo_sub.add_parser("stop", help="stop the shared local server")
 
@@ -218,43 +207,42 @@ def main() -> None:
             target = resolve_target(args.prism, args.tlauncher, args.dir)
             sys.exit(1 if doctor(target) else 0)
         elif args.command == "launch":
-            target = resolve_target(args.prism, args.tlauncher, None)
-            if target is None:
-                raise RuntimeError("no saved target; run ./mcsplit.py setup first")
-            if target.kind == "dir":
-                raise RuntimeError(
-                    "generic game directories cannot be auto-launched; use --prism or --tlauncher"
-                )
-            explicit = args.prism is not None or args.tlauncher is not None
-            if args.launcher_cmd:
-                target.launcher_cmd = args.launcher_cmd
-                explicit = True
-            if explicit:
-                save_target(target)
-            launch_target(target, args.launcher_cmd)
+            if (
+                args.prism is None
+                and args.tlauncher is None
+                and not args.launcher_cmd
+            ):
+                launch_duo(args.base)
+            else:
+                target = resolve_target(args.prism, args.tlauncher, None)
+                if target is None:
+                    raise RuntimeError("no saved target; run ./mcsplit.py setup first")
+                if target.kind == "dir":
+                    raise RuntimeError(
+                        "generic game directories cannot be auto-launched; use --prism or --tlauncher"
+                    )
+                explicit = args.prism is not None or args.tlauncher is not None
+                if args.launcher_cmd:
+                    target.launcher_cmd = args.launcher_cmd
+                    explicit = True
+                if explicit:
+                    save_target(target)
+                launch_target(target, args.launcher_cmd)
         elif args.command == "duo":
             if args.duo_command == "setup":
                 setup_duo(
                     args.base,
                     force=args.force,
                     no_bootstrap=args.no_bootstrap,
-                    controller_names=(args.p1_controller, args.p2_controller),
                 )
             elif args.duo_command == "launch":
-                if args.names:
-                    parts = tuple(part.strip() for part in args.names.split(","))
-                    if len(parts) != 2 or not all(parts):
-                        raise ValueError("--names expects two comma-separated player names")
-                    offline_names: tuple[str, str] | None = parts
-                elif args.online:
-                    offline_names = None
-                else:
-                    offline_names = DUO_OFFLINE_NAMES
-                launch_duo(args.base, offline_names, args.output)
+                launch_duo(args.base)
             elif args.duo_command == "doctor":
                 sys.exit(1 if doctor_duo(args.base) else 0)
             elif args.duo_command == "test-controller":
                 run_controller_test(args.name, args.seconds)
+            elif args.duo_command == "test-inputs":
+                run_duo_input_test(args.base)
             elif args.duo_command == "server":
                 start_server()
             elif args.duo_command == "stop":

@@ -1,152 +1,108 @@
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLServerTweaker
-[03:12:42] [main/INFO] [FML]: Forge Mod Loader version 14.23.5.2864 for Minecraft 1.12.2 loading
-[03:12:42] [main/INFO] [FML]: Java is Java HotSpot(TM) 64-Bit Server VM, version 1.8.0_202, running on Linux:amd64:6.18.55, installed at /home/prism/java/jre-legacy
-[03:12:42] [main/WARN] [FML]: The coremod FMLCorePlugin (net.minecraftforge.fml.relauncher.FMLCorePlugin) is not signed!
-[03:12:42] [main/WARN] [FML]: The coremod FMLForgePlugin (net.minecraftforge.classloading.FMLForgePlugin) is not signed!
-[03:12:42] [main/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
-[03:12:42] [main/WARN] [FML]: The coremod zone.rong.mixinbooter.MixinBooterPlugin does not have a MCVersion annotation, it may cause issues with this version of Minecraft
-[03:12:42] [main/WARN] [FML]: The coremod MixinBooter (zone.rong.mixinbooter.MixinBooterPlugin) is not signed!
-[03:12:42] [main/INFO] [CleanMix]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/joao/projects/minecraft/work/duo-server/./mods/!mixinbooter-12.5.jar Service=MixinBooter Env=SERVER
-[03:12:42] [main/INFO] [MixinBooter]: Initializing MixinExtras...
-[03:12:42] [main/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
-[03:12:42] [main/INFO] [MixinBooter]: Finished gathering 2 mods, took 27 ms.
-[03:12:42] [main/INFO] [FML]: Loading tweaker org.spongepowered.asm.launch.MixinTweaker from _MixinBootstrap-1.1.0.jar
-[03:12:42] [main/WARN] [FML]: Found FMLCorePluginContainsFMLMod marker in Legacy4J-0.1.0+mc1.12.2-srg.jar. This is not recommended, @Mods should be in a separate jar from the coremod.
-[03:12:42] [main/WARN] [FML]: The coremod Legacy4J (wily.legacy.core.LegacyLoadingPlugin) is not signed!
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name zone.rong.mixinbooter.service.CoremodsRescuer
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name org.spongepowered.asm.mixin.EnvironmentStateTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name org.spongepowered.asm.launch.MixinTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
-[03:12:42] [main/INFO] [MixinBooter]: Loading early loader wily.legacy.core.LegacyLoadingPlugin for its mixins.
-[03:12:42] [main/INFO] [MixinBooter]: Adding [mixins.legacy.json] mixin configuration.
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class zone.rong.mixinbooter.service.CoremodsRescuer
-[03:12:42] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
-[03:12:43] [main/ERROR] [FML]: FML appears to be missing any signature data. This is not a good thing
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class org.spongepowered.asm.mixin.EnvironmentStateTweaker
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class org.spongepowered.asm.launch.MixinTweaker
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
-[03:12:43] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
-[03:12:43] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
-[03:12:44] [main/INFO] [MixinExtras|Service]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.6).
-[03:12:44] [main/INFO] [LaunchWrapper]: Launching wrapped minecraft {net.minecraft.server.MinecraftServer}
-[03:12:45] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Starting minecraft server version 1.12.2
-[03:12:45] [Server thread/INFO] [FML]: MinecraftForge v14.23.5.2864 Initialized
-[03:12:45] [Server thread/INFO] [FML]: Starts to replace vanilla recipe ingredients with ore ingredients.
-[03:12:45] [Server thread/INFO] [FML]: Invalid recipe found with multiple oredict ingredients in the same ingredient...
-[03:12:45] [Server thread/INFO] [FML]: Replaced 1227 ore ingredients
-[03:12:46] [Server thread/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
-[03:12:46] [Server thread/INFO] [FML]: Forge Mod Loader has identified 6 mods to load
-[03:12:46] [Server thread/WARN] [FML]: Missing English translation for FML: assets/fml/lang/en_us.lang
-[03:12:46] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, mixinbooter, FML, forge, legacy] at CLIENT
-[03:12:46] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, mixinbooter, FML, forge, legacy] at SERVER
-[03:12:46] [Server thread/INFO] [FML]: Processing ObjectHolder annotations
-[03:12:46] [Server thread/INFO] [FML]: Found 1168 ObjectHolder annotations
-[03:12:46] [Server thread/INFO] [FML]: Identifying ItemStackHolder annotations
-[03:12:46] [Server thread/INFO] [FML]: Found 0 ItemStackHolder annotations
-[03:12:46] [Server thread/INFO] [FML]: Configured a dormant chunk cache size of 0
-[03:12:46] [Server thread/INFO] [Legacy4J]: Initializing Legacy4J
-[03:12:46] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Injecting itemstacks
-[03:12:46] [Server thread/INFO] [FML]: Itemstack injection complete
-[03:12:46] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Loading properties
-[03:12:46] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Default game type: SURVIVAL
-[03:12:46] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Generating keypair
-[03:12:46] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Starting Minecraft server on 127.0.0.1:25565
-[03:12:46] [Server thread/INFO] [net.minecraft.network.NetworkSystem]: Using epoll channel type
-[03:12:46] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[03:12:46] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
-[03:12:46] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[03:12:46] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Injecting itemstacks
-[03:12:46] [Server thread/INFO] [FML]: Itemstack injection complete
-[03:12:46] [Server thread/INFO] [FML]: Forge Mod Loader has successfully loaded 6 mods
-[03:12:46] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Preparing level "world"
-[03:12:46] [Server thread/INFO] [FML]: Injecting existing registry data into this server instance
-[03:12:46] [Server thread/INFO] [FML]: Applying holder lookups
-[03:12:46] [Server thread/INFO] [FML]: Holder lookups applied
-[03:12:46] [Server thread/INFO] [FML]: Loading dimension 0 (world) (net.minecraft.server.dedicated.DedicatedServer@e39e678)
-[03:12:47] [Server thread/INFO] [net.minecraft.advancements.AdvancementList]: Loaded 488 advancements
-[03:12:47] [Server thread/INFO] [FML]: Loading dimension -1 (world) (net.minecraft.server.dedicated.DedicatedServer@e39e678)
-[03:12:47] [Server thread/INFO] [FML]: Loading dimension 1 (world) (net.minecraft.server.dedicated.DedicatedServer@e39e678)
-[03:12:47] [Server thread/INFO] [net.minecraft.server.MinecraftServer]: Preparing start region for level 0
-[03:12:47] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Found status: AHEAD Target: null
-[03:12:47] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Done (1.103s)! For help, type "help" or "?"
-[03:12:48] [Server thread/INFO] [FML]: Unloading dimension -1
-[03:12:48] [Server thread/INFO] [FML]: Unloading dimension 1
-[03:13:01] [Netty Epoll Server IO #3/INFO] [FML]: Client protocol version 2
-[03:13:01] [Netty Epoll Server IO #3/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:13:02] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:13:02] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player1[/127.0.0.1:35434] logged in with entity id 251 at (52.69999998807907, 72.0, 250.69999998807907)
-[03:13:02] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 joined the game
-[03:13:10] [Netty Epoll Server IO #5/INFO] [FML]: Client protocol version 2
-[03:13:10] [Netty Epoll Server IO #5/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:13:11] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:13:11] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player2[/127.0.0.1:37312] logged in with entity id 4003 at (35.69999998807907, 68.0, 240.1183362981816)
-[03:13:11] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 joined the game
-[03:13:43] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 has made the advancement [Monster Hunter]
-[03:14:19] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 was slain by Player1
-[03:14:40] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player1 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:14:40] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 left the game
-[03:14:43] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player2 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:14:43] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 left the game
-[03:19:00] [Netty Epoll Server IO #8/INFO] [FML]: Client protocol version 2
-[03:19:00] [Netty Epoll Server IO #8/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:19:01] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:19:01] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player1[/127.0.0.1:53074] logged in with entity id 52556 at (51.2918989366446, 64.0, 223.5588598505904)
-[03:19:01] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 joined the game
-[03:19:09] [Netty Epoll Server IO #10/INFO] [FML]: Client protocol version 2
-[03:19:09] [Netty Epoll Server IO #10/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:19:10] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:19:10] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player2[/127.0.0.1:55796] logged in with entity id 56084 at (41.69999998807907, 64.0, 219.30000001192093)
-[03:19:10] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 joined the game
-[03:20:10] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player1 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:20:10] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 left the game
-[03:20:12] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player2 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:20:12] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 left the game
-[03:22:40] [Netty Epoll Server IO #13/INFO] [FML]: Client protocol version 2
-[03:22:40] [Netty Epoll Server IO #13/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:22:41] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:22:41] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player1[/127.0.0.1:42814] logged in with entity id 91559 at (49.21225126348055, 65.0, 221.76743810818047)
-[03:22:41] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 joined the game
-[03:22:48] [Netty Epoll Server IO #15/INFO] [FML]: Client protocol version 2
-[03:22:48] [Netty Epoll Server IO #15/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:22:50] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:22:50] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player2[/127.0.0.1:54940] logged in with entity id 94996 at (69.30000001192094, 81.0, 255.72043578740403)
-[03:22:50] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 joined the game
-[03:23:59] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 has made the advancement [Monster Hunter]
-[03:26:31] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player2 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:26:31] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 left the game
-[03:26:34] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player1 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:26:34] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 left the game
-[03:28:22] [Netty Epoll Server IO #18/INFO] [FML]: Client protocol version 2
-[03:28:22] [Netty Epoll Server IO #18/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:28:23] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:28:23] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player1[/127.0.0.1:36312] logged in with entity id 223978 at (69.9129913566113, 66.0, 226.26983346397336)
-[03:28:23] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 joined the game
-[03:28:30] [Netty Epoll Server IO #20/INFO] [FML]: Client protocol version 2
-[03:28:30] [Netty Epoll Server IO #20/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
-[03:28:31] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
-[03:28:31] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player2[/127.0.0.1:55120] logged in with entity id 227367 at (78.1112394354692, 82.0, 257.0823915555601)
-[03:28:31] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 joined the game
-[03:29:15] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player1 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:29:15] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 left the game
-[03:29:15] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player2 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
-[03:29:15] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 left the game
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Using primary tweak class name net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLServerTweaker
+[20:56:17] [main/INFO] [FML]: Forge Mod Loader version 14.23.5.2864 for Minecraft 1.12.2 loading
+[20:56:17] [main/INFO] [FML]: Java is Java HotSpot(TM) 64-Bit Server VM, version 1.8.0_202, running on Linux:amd64:6.18.55, installed at /home/prism/java/jre-legacy
+[20:56:17] [main/WARN] [FML]: The coremod FMLCorePlugin (net.minecraftforge.fml.relauncher.FMLCorePlugin) is not signed!
+[20:56:17] [main/WARN] [FML]: The coremod FMLForgePlugin (net.minecraftforge.classloading.FMLForgePlugin) is not signed!
+[20:56:17] [main/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
+[20:56:17] [main/WARN] [FML]: The coremod zone.rong.mixinbooter.MixinBooterPlugin does not have a MCVersion annotation, it may cause issues with this version of Minecraft
+[20:56:17] [main/WARN] [FML]: The coremod MixinBooter (zone.rong.mixinbooter.MixinBooterPlugin) is not signed!
+[20:56:17] [main/INFO] [CleanMix]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/joao/projects/minecraft/work/duo-server/./mods/!mixinbooter-12.5.jar Service=MixinBooter Env=SERVER
+[20:56:17] [main/INFO] [MixinBooter]: Initializing MixinExtras...
+[20:56:17] [main/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
+[20:56:17] [main/INFO] [MixinBooter]: Finished gathering 2 mods, took 24 ms.
+[20:56:17] [main/INFO] [FML]: Loading tweaker org.spongepowered.asm.launch.MixinTweaker from _MixinBootstrap-1.1.0.jar
+[20:56:17] [main/WARN] [FML]: Found FMLCorePluginContainsFMLMod marker in Legacy4J-0.1.0+mc1.12.2-srg.jar. This is not recommended, @Mods should be in a separate jar from the coremod.
+[20:56:17] [main/WARN] [FML]: The coremod Legacy4J (wily.legacy.core.LegacyLoadingPlugin) is not signed!
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name zone.rong.mixinbooter.service.CoremodsRescuer
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name org.spongepowered.asm.launch.MixinTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLInjectionAndSortingTweaker
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[20:56:17] [main/INFO] [MixinBooter]: Loading early loader wily.legacy.core.LegacyLoadingPlugin for its mixins.
+[20:56:17] [main/INFO] [MixinBooter]: Adding [mixins.legacy.json] mixin configuration.
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class zone.rong.mixinbooter.service.CoremodsRescuer
+[20:56:17] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[20:56:18] [main/ERROR] [FML]: FML appears to be missing any signature data. This is not a good thing
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.relauncher.CoreModManager$FMLPluginWrapper
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class org.spongepowered.asm.mixin.EnvironmentStateTweaker
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class org.spongepowered.asm.launch.MixinTweaker
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.FMLDeobfTweaker
+[20:56:18] [main/INFO] [LaunchWrapper]: Loading tweak class name net.minecraftforge.fml.common.launcher.TerminalTweaker
+[20:56:18] [main/INFO] [LaunchWrapper]: Calling tweak class net.minecraftforge.fml.common.launcher.TerminalTweaker
+[20:56:18] [main/INFO] [MixinExtras|Service]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.6).
+[20:56:19] [main/INFO] [LaunchWrapper]: Launching wrapped minecraft {net.minecraft.server.MinecraftServer}
+[20:56:20] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Starting minecraft server version 1.12.2
+[20:56:20] [Server thread/INFO] [FML]: MinecraftForge v14.23.5.2864 Initialized
+[20:56:20] [Server thread/INFO] [FML]: Starts to replace vanilla recipe ingredients with ore ingredients.
+[20:56:20] [Server thread/INFO] [FML]: Invalid recipe found with multiple oredict ingredients in the same ingredient...
+[20:56:20] [Server thread/INFO] [FML]: Replaced 1227 ore ingredients
+[20:56:21] [Server thread/INFO] [FML]: Searching /home/joao/projects/minecraft/work/duo-server/./mods for mods
+[20:56:21] [Server thread/INFO] [FML]: Forge Mod Loader has identified 6 mods to load
+[20:56:21] [Server thread/WARN] [FML]: Missing English translation for FML: assets/fml/lang/en_us.lang
+[20:56:21] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, mixinbooter, FML, forge, legacy] at CLIENT
+[20:56:21] [Server thread/INFO] [FML]: Attempting connection with missing mods [minecraft, mcp, mixinbooter, FML, forge, legacy] at SERVER
+[20:56:21] [Server thread/INFO] [FML]: Processing ObjectHolder annotations
+[20:56:21] [Server thread/INFO] [FML]: Found 1168 ObjectHolder annotations
+[20:56:21] [Server thread/INFO] [FML]: Identifying ItemStackHolder annotations
+[20:56:21] [Server thread/INFO] [FML]: Found 0 ItemStackHolder annotations
+[20:56:21] [Server thread/INFO] [FML]: Configured a dormant chunk cache size of 0
+[20:56:21] [Server thread/INFO] [Legacy4J]: Initializing Legacy4J
+[20:56:21] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Starting version check at http://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Injecting itemstacks
+[20:56:21] [Server thread/INFO] [FML]: Itemstack injection complete
+[20:56:21] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Loading properties
+[20:56:21] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Default game type: SURVIVAL
+[20:56:21] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Generating keypair
+[20:56:21] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Starting Minecraft server on 127.0.0.1:25565
+[20:56:21] [Server thread/INFO] [net.minecraft.network.NetworkSystem]: Using epoll channel type
+[20:56:21] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:56:21] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[20:56:21] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:56:21] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Injecting itemstacks
+[20:56:21] [Server thread/INFO] [FML]: Itemstack injection complete
+[20:56:21] [Server thread/INFO] [FML]: Forge Mod Loader has successfully loaded 6 mods
+[20:56:21] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Preparing level "world"
+[20:56:21] [Server thread/INFO] [FML]: Injecting existing registry data into this server instance
+[20:56:21] [Server thread/INFO] [FML]: Applying holder lookups
+[20:56:21] [Server thread/INFO] [FML]: Holder lookups applied
+[20:56:21] [Server thread/INFO] [FML]: Loading dimension 0 (world) (net.minecraft.server.dedicated.DedicatedServer@67404d44)
+[20:56:22] [Server thread/INFO] [net.minecraft.advancements.AdvancementList]: Loaded 488 advancements
+[20:56:22] [Server thread/INFO] [FML]: Loading dimension -1 (world) (net.minecraft.server.dedicated.DedicatedServer@67404d44)
+[20:56:22] [Server thread/INFO] [FML]: Loading dimension 1 (world) (net.minecraft.server.dedicated.DedicatedServer@67404d44)
+[20:56:22] [Server thread/INFO] [net.minecraft.server.MinecraftServer]: Preparing start region for level 0
+[20:56:22] [Forge Version Check/INFO] [forge.VersionCheck]: [forge] Found status: AHEAD Target: null
+[20:56:22] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Done (1.107s)! For help, type "help" or "?"
+[20:56:22] [Server thread/INFO] [FML]: Unloading dimension -1
+[20:56:23] [Server thread/INFO] [FML]: Unloading dimension 1
+[20:56:36] [Netty Epoll Server IO #3/INFO] [FML]: Client protocol version 2
+[20:56:36] [Netty Epoll Server IO #3/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
+[20:56:37] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
+[20:56:37] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player1[/127.0.0.1:43730] logged in with entity id 244 at (19.317409607730973, 63.0, 303.2736529389592)
+[20:56:37] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 joined the game
+[20:56:48] [Netty Epoll Server IO #5/INFO] [FML]: Client protocol version 2
+[20:56:48] [Netty Epoll Server IO #5/INFO] [FML]: Client attempting to join with 6 mods : minecraft@1.12.2,legacy@0.1.0,FML@8.0.99.99,forge@14.23.5.2864,mixinbooter@12.5,mcp@9.42
+[20:56:49] [Server thread/INFO] [FML]: [Server thread] Server side modded connection established
+[20:56:49] [Server thread/INFO] [net.minecraft.server.management.PlayerList]: Player2[/127.0.0.1:45204] logged in with entity id 4902 at (100.99037917183513, 45.0, 161.32193169902354)
+[20:56:49] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 joined the game
+[21:02:40] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player2 was slain by Zombie
+[21:40:43] [Server thread/INFO] [net.minecraft.network.NetHandlerPlayServer]: Player1 lost connection: Internal Exception: io.netty.channel.unix.Errors$NativeIoException: syscall:read(..) failed: Connection reset by peer
+[21:40:43] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer]: Player1 left the game
+[21:40:43] [Server Shutdown Thread/INFO] [net.minecraft.server.MinecraftServer]: Stopping server
+[21:40:43] [Server Shutdown Thread/INFO] [net.minecraft.server.MinecraftServer]: Saving players

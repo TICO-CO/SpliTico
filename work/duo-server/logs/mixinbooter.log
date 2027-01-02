@@ -1,63 +1,63 @@
-[03:12:42] [main/DEBUG] [CleanMix]: Preparing config mixin.mixinbooter.init.json
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @Inject with org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyArg with org.spongepowered.asm.mixin.injection.struct.ModifyArgInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyArgs with org.spongepowered.asm.mixin.injection.struct.ModifyArgsInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @Redirect with org.spongepowered.asm.mixin.injection.struct.RedirectInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyVariable with org.spongepowered.asm.mixin.injection.struct.ModifyVariableInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyConstant with org.spongepowered.asm.mixin.injection.struct.ModifyConstantInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @Break with org.spongepowered.asm.mixin.injection.struct.BreakInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Registering new injector for @Continue with org.spongepowered.asm.mixin.injection.struct.ContinueInjectionInfo
-[03:12:42] [main/DEBUG] [CleanMix]: Preparing mixin.mixinbooter.init.json (3)
-[03:12:43] [main/DEBUG] [CleanMix]: Preparing config mixins.legacy.json
-[03:12:43] [main/DEBUG] [CleanMix]: Preparing mixins.legacy.json (90)
-[03:12:44] [main/DEBUG] [CleanMix]: Registering new injector for @SugarWrapper with com.llamalad7.mixinextras.sugar.impl.SugarWrapperInjectionInfo
-[03:12:44] [main/DEBUG] [CleanMix]: Registering new injector for @FactoryRedirectWrapper with com.llamalad7.mixinextras.wrapper.factory.FactoryRedirectWrapperInjectionInfo
-[03:12:44] [main/DEBUG] [CleanMix]: Registering new injector for @ExpressionInjectorWrapper with com.llamalad7.mixinextras.expression.impl.wrapper.ExpressionInjectorWrapperInjectionInfo
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing mobcaps.WorldMixin from mixins.legacy.json into net.minecraft.world.World
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldMixin from mod legacy -> net.minecraft.world.World
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing mobcaps.WorldServerMixin from mixins.legacy.json into net.minecraft.world.WorldServer
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldServerMixin from mod legacy -> net.minecraft.world.WorldServer
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing CrashReportMixin from mixin.mixinbooter.init.json into net.minecraft.crash.CrashReport
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:CrashReportMixin from mod mixinbooter -> net.minecraft.crash.CrashReport
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing EntityPlayerMixin from mixins.legacy.json into net.minecraft.entity.player.EntityPlayer
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityPlayerMixin from mod legacy -> net.minecraft.entity.player.EntityPlayer
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing EntityMixin from mixins.legacy.json into net.minecraft.entity.Entity
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityMixin from mod legacy -> net.minecraft.entity.Entity
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing mobcaps.BlockPumpkinMixin from mixins.legacy.json into net.minecraft.block.BlockPumpkin
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.BlockPumpkinMixin from mod legacy -> net.minecraft.block.BlockPumpkin
-[03:12:44] [main/DEBUG] [CleanMix]: Mixing mobcaps.BlockSkullMixin from mixins.legacy.json into net.minecraft.block.BlockSkull
-[03:12:44] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.BlockSkullMixin from mod legacy -> net.minecraft.block.BlockSkull
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemBoatMixin from mixins.legacy.json into net.minecraft.item.ItemBoat
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemBoatMixin from mod legacy -> net.minecraft.item.ItemBoat
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemEndCrystalMixin from mixins.legacy.json into net.minecraft.item.ItemEndCrystal
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemEndCrystalMixin from mod legacy -> net.minecraft.item.ItemEndCrystal
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemHangingEntityMixin from mixins.legacy.json into net.minecraft.item.ItemHangingEntity
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemHangingEntityMixin from mod legacy -> net.minecraft.item.ItemHangingEntity
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing EntityMinecartMixin from mixins.legacy.json into net.minecraft.entity.item.EntityMinecart
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityMinecartMixin from mod legacy -> net.minecraft.entity.item.EntityMinecart
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityEggMixin from mixins.legacy.json into net.minecraft.entity.projectile.EntityEgg
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityEggMixin from mod legacy -> net.minecraft.entity.projectile.EntityEgg
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing EntityPlayerMPMixin from mixins.legacy.json into net.minecraft.entity.player.EntityPlayerMP
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityPlayerMPMixin from mod legacy -> net.minecraft.entity.player.EntityPlayerMP
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemMonsterPlacerMixin from mixins.legacy.json into net.minecraft.item.ItemMonsterPlacer
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemMonsterPlacerMixin from mod legacy -> net.minecraft.item.ItemMonsterPlacer
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemArmorStandMixin from mixins.legacy.json into net.minecraft.item.ItemArmorStand
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemArmorStandMixin from mod legacy -> net.minecraft.item.ItemArmorStand
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityAnimalMixin from mixins.legacy.json into net.minecraft.entity.passive.EntityAnimal
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityAnimalMixin from mod legacy -> net.minecraft.entity.passive.EntityAnimal
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityAgeableMixin from mixins.legacy.json into net.minecraft.entity.EntityAgeable
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityAgeableMixin from mod legacy -> net.minecraft.entity.EntityAgeable
-[03:12:45] [main/DEBUG] [CleanMix]: Mixing EntityVillagerMixin from mixins.legacy.json into net.minecraft.entity.passive.EntityVillager
-[03:12:45] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityVillagerMixin from mod legacy -> net.minecraft.entity.passive.EntityVillager
-[03:12:46] [Server thread/DEBUG] [CleanMix]: Mixing LoadControllerMixin from mixin.mixinbooter.init.json into net.minecraftforge.fml.common.LoadController
-[03:12:46] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:LoadControllerMixin from mod mixinbooter -> net.minecraftforge.fml.common.LoadController
-[03:12:46] [Server thread/DEBUG] [CleanMix]: Mixing ASMModParserMixin from mixin.mixinbooter.init.json into net.minecraftforge.fml.common.discovery.asm.ASMModParser
-[03:12:46] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:ASMModParserMixin from mod mixinbooter -> net.minecraftforge.fml.common.discovery.asm.ASMModParser
-[03:12:46] [Server thread/DEBUG] [CleanMix]: Mixing PlayerInteractionManagerMixin from mixins.legacy.json into net.minecraft.server.management.PlayerInteractionManager
-[03:12:46] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:PlayerInteractionManagerMixin from mod legacy -> net.minecraft.server.management.PlayerInteractionManager
-[03:12:46] [Server thread/DEBUG] [CleanMix]: Mixing mobcaps.WorldEntitySpawnerMixin from mixins.legacy.json into net.minecraft.world.WorldEntitySpawner
-[03:12:46] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldEntitySpawnerMixin from mod legacy -> net.minecraft.world.WorldEntitySpawner
-[03:13:00] [Server thread/DEBUG] [CleanMix]: Mixing SlotMixin from mixins.legacy.json into net.minecraft.inventory.Slot
-[03:13:00] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:SlotMixin from mod legacy -> net.minecraft.inventory.Slot
-[03:13:00] [Server thread/DEBUG] [CleanMix]: Mixing NetHandlerPlayServerMixin from mixins.legacy.json into net.minecraft.network.NetHandlerPlayServer
-[03:13:00] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:NetHandlerPlayServerMixin from mod legacy -> net.minecraft.network.NetHandlerPlayServer
+[20:56:17] [main/DEBUG] [CleanMix]: Preparing config mixin.mixinbooter.init.json
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @Inject with org.spongepowered.asm.mixin.injection.struct.CallbackInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyArg with org.spongepowered.asm.mixin.injection.struct.ModifyArgInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyArgs with org.spongepowered.asm.mixin.injection.struct.ModifyArgsInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @Redirect with org.spongepowered.asm.mixin.injection.struct.RedirectInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyVariable with org.spongepowered.asm.mixin.injection.struct.ModifyVariableInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @ModifyConstant with org.spongepowered.asm.mixin.injection.struct.ModifyConstantInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @Break with org.spongepowered.asm.mixin.injection.struct.BreakInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Registering new injector for @Continue with org.spongepowered.asm.mixin.injection.struct.ContinueInjectionInfo
+[20:56:17] [main/DEBUG] [CleanMix]: Preparing mixin.mixinbooter.init.json (3)
+[20:56:18] [main/DEBUG] [CleanMix]: Preparing config mixins.legacy.json
+[20:56:18] [main/DEBUG] [CleanMix]: Preparing mixins.legacy.json (90)
+[20:56:18] [main/DEBUG] [CleanMix]: Registering new injector for @SugarWrapper with com.llamalad7.mixinextras.sugar.impl.SugarWrapperInjectionInfo
+[20:56:18] [main/DEBUG] [CleanMix]: Registering new injector for @FactoryRedirectWrapper with com.llamalad7.mixinextras.wrapper.factory.FactoryRedirectWrapperInjectionInfo
+[20:56:18] [main/DEBUG] [CleanMix]: Registering new injector for @ExpressionInjectorWrapper with com.llamalad7.mixinextras.expression.impl.wrapper.ExpressionInjectorWrapperInjectionInfo
+[20:56:18] [main/DEBUG] [CleanMix]: Mixing mobcaps.WorldMixin from mixins.legacy.json into net.minecraft.world.World
+[20:56:18] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldMixin from mod legacy -> net.minecraft.world.World
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing mobcaps.WorldServerMixin from mixins.legacy.json into net.minecraft.world.WorldServer
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldServerMixin from mod legacy -> net.minecraft.world.WorldServer
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing CrashReportMixin from mixin.mixinbooter.init.json into net.minecraft.crash.CrashReport
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:CrashReportMixin from mod mixinbooter -> net.minecraft.crash.CrashReport
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing EntityPlayerMixin from mixins.legacy.json into net.minecraft.entity.player.EntityPlayer
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityPlayerMixin from mod legacy -> net.minecraft.entity.player.EntityPlayer
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing EntityMixin from mixins.legacy.json into net.minecraft.entity.Entity
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityMixin from mod legacy -> net.minecraft.entity.Entity
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing mobcaps.BlockPumpkinMixin from mixins.legacy.json into net.minecraft.block.BlockPumpkin
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.BlockPumpkinMixin from mod legacy -> net.minecraft.block.BlockPumpkin
+[20:56:19] [main/DEBUG] [CleanMix]: Mixing mobcaps.BlockSkullMixin from mixins.legacy.json into net.minecraft.block.BlockSkull
+[20:56:19] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.BlockSkullMixin from mod legacy -> net.minecraft.block.BlockSkull
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemBoatMixin from mixins.legacy.json into net.minecraft.item.ItemBoat
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemBoatMixin from mod legacy -> net.minecraft.item.ItemBoat
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemEndCrystalMixin from mixins.legacy.json into net.minecraft.item.ItemEndCrystal
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemEndCrystalMixin from mod legacy -> net.minecraft.item.ItemEndCrystal
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemHangingEntityMixin from mixins.legacy.json into net.minecraft.item.ItemHangingEntity
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemHangingEntityMixin from mod legacy -> net.minecraft.item.ItemHangingEntity
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing EntityMinecartMixin from mixins.legacy.json into net.minecraft.entity.item.EntityMinecart
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityMinecartMixin from mod legacy -> net.minecraft.entity.item.EntityMinecart
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityEggMixin from mixins.legacy.json into net.minecraft.entity.projectile.EntityEgg
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityEggMixin from mod legacy -> net.minecraft.entity.projectile.EntityEgg
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing EntityPlayerMPMixin from mixins.legacy.json into net.minecraft.entity.player.EntityPlayerMP
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityPlayerMPMixin from mod legacy -> net.minecraft.entity.player.EntityPlayerMP
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemMonsterPlacerMixin from mixins.legacy.json into net.minecraft.item.ItemMonsterPlacer
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemMonsterPlacerMixin from mod legacy -> net.minecraft.item.ItemMonsterPlacer
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.ItemArmorStandMixin from mixins.legacy.json into net.minecraft.item.ItemArmorStand
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.ItemArmorStandMixin from mod legacy -> net.minecraft.item.ItemArmorStand
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityAnimalMixin from mixins.legacy.json into net.minecraft.entity.passive.EntityAnimal
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityAnimalMixin from mod legacy -> net.minecraft.entity.passive.EntityAnimal
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing mobcaps.EntityAgeableMixin from mixins.legacy.json into net.minecraft.entity.EntityAgeable
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.EntityAgeableMixin from mod legacy -> net.minecraft.entity.EntityAgeable
+[20:56:20] [main/DEBUG] [CleanMix]: Mixing EntityVillagerMixin from mixins.legacy.json into net.minecraft.entity.passive.EntityVillager
+[20:56:20] [main/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:EntityVillagerMixin from mod legacy -> net.minecraft.entity.passive.EntityVillager
+[20:56:21] [Server thread/DEBUG] [CleanMix]: Mixing LoadControllerMixin from mixin.mixinbooter.init.json into net.minecraftforge.fml.common.LoadController
+[20:56:21] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:LoadControllerMixin from mod mixinbooter -> net.minecraftforge.fml.common.LoadController
+[20:56:21] [Server thread/DEBUG] [CleanMix]: Mixing ASMModParserMixin from mixin.mixinbooter.init.json into net.minecraftforge.fml.common.discovery.asm.ASMModParser
+[20:56:21] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixin.mixinbooter.init.json:ASMModParserMixin from mod mixinbooter -> net.minecraftforge.fml.common.discovery.asm.ASMModParser
+[20:56:21] [Server thread/DEBUG] [CleanMix]: Mixing PlayerInteractionManagerMixin from mixins.legacy.json into net.minecraft.server.management.PlayerInteractionManager
+[20:56:21] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:PlayerInteractionManagerMixin from mod legacy -> net.minecraft.server.management.PlayerInteractionManager
+[20:56:21] [Server thread/DEBUG] [CleanMix]: Mixing mobcaps.WorldEntitySpawnerMixin from mixins.legacy.json into net.minecraft.world.WorldEntitySpawner
+[20:56:21] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:mobcaps.WorldEntitySpawnerMixin from mod legacy -> net.minecraft.world.WorldEntitySpawner
+[20:56:36] [Server thread/DEBUG] [CleanMix]: Mixing SlotMixin from mixins.legacy.json into net.minecraft.inventory.Slot
+[20:56:36] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:SlotMixin from mod legacy -> net.minecraft.inventory.Slot
+[20:56:36] [Server thread/DEBUG] [CleanMix]: Mixing NetHandlerPlayServerMixin from mixins.legacy.json into net.minecraft.network.NetHandlerPlayServer
+[20:56:36] [Server thread/INFO] [MixinBooter/Audit]: APPLY mixins.legacy.json:NetHandlerPlayServerMixin from mod legacy -> net.minecraft.network.NetHandlerPlayServer
